@@ -46,30 +46,30 @@ class ManpaSeleniumWebDriver:
             # select google-chrome options
             options = []
             if True:
-                options = selenium.webdriver.wpewebkit.options.Options()
-                # options.add_argument('--no-sandbox')                    # FIXME
-                # options.add_argument('--ignore-ssl-error=yes')
-                # options.add_argument('--ignore-certificate-errors')
-                # options.add_argument('--disable-popup-blocking')      # FIXME
-                # if ua is not None:
-                #     options.add_argument('user-agent=' + ua)
-                # options.add_argument('--proxy-server=http://ip:port')
+                options = selenium.webdriver.chrome.options.Options()
+                options.add_argument('--no-sandbox')                    # FIXME
+                options.add_argument('--ignore-ssl-error=yes')
+                options.add_argument('--ignore-certificate-errors')
+                options.add_argument('--disable-popup-blocking')      # FIXME
+                if ua is not None:
+                    options.add_argument('user-agent=' + ua)
+                options.add_argument('--proxy-server=http://ip:port')
 
             # select google-chrome preferences
-            # prefs = dict()
-            # if True:
-            #     # enable download capabilities
-            #     prefs.update({
-            #         "download.default_directory": self._parent._downloadDir,
-            #         "download.prompt_for_download": False,
-            #         "download.directory_upgrade": True,
-            #         "safebrowsing.enabled": False,
-            #         "safebrowsing.disable_download_protection": True,
-            #     })
+            prefs = dict()
+            if True:
+                # enable download capabilities
+                prefs.update({
+                    "download.default_directory": self._parent._downloadDir,
+                    "download.prompt_for_download": False,
+                    "download.directory_upgrade": True,
+                    "safebrowsing.enabled": False,
+                    "safebrowsing.disable_download_protection": True,
+                })
 
             # create webdriver object
-            # options.add_experimental_option("prefs", prefs)
-            self._driver = selenium.webdriver.wpewebkit(options=options)
+            options.add_experimental_option("prefs", prefs)
+            self._driver = selenium.webdriver.Chrome(options=options)
         except Exception:
             self.quit()
             raise
@@ -98,34 +98,31 @@ class ManpaSeleniumWebDriver:
         # return (url, filename)
         # webdriver.find_element is not valid here because download page uses shadow DOM
 
-        if False:
-            downloadManagerSelector = "document.querySelector('downloads-manager')"
-            downloadFileSelector = "%s.shadowRoot.querySelector('#downloadsList downloads-item')" % (downloadManagerSelector)
+        downloadManagerSelector = "document.querySelector('downloads-manager')"
+        downloadFileSelector = "%s.shadowRoot.querySelector('#downloadsList downloads-item')" % (downloadManagerSelector)
 
-            # open new tab as download manager
-            self.execute_script("window.open()")
-            self.switch_to.window(self.window_handles[-1])
-            self.get("chrome://downloads/")
-            while self.execute_script("return %s" % (downloadManagerSelector)) is None:
-                time.sleep(1)
-            while self.execute_script("return %s" % (downloadFileSelector)) is None:
-                time.sleep(1)
-
-            # get information
-            url = self.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').href" % (downloadFileSelector))
-            filename = self.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').text" % (downloadFileSelector))
-
-            # cancel download, delete download item, close tab
-            self.execute_script("%s.shadowRoot.querySelector('cr-button[focus-type=\"cancel\"]').click()" % (downloadFileSelector))
+        # open new tab as download manager
+        self.execute_script("window.open()")
+        self.switch_to.window(self.window_handles[-1])
+        self.get("chrome://downloads/")
+        while self.execute_script("return %s" % (downloadManagerSelector)) is None:
             time.sleep(1)
-            self.execute_script("%s.shadowRoot.querySelector('cr-icon-button[id=\"remove\"]').click()" % (downloadFileSelector))
+        while self.execute_script("return %s" % (downloadFileSelector)) is None:
             time.sleep(1)
-            self.close()
 
-            # return result
-            return (url, filename)
-        else:
-            return None
+        # get information
+        url = self.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').href" % (downloadFileSelector))
+        filename = self.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').text" % (downloadFileSelector))
+
+        # cancel download, delete download item, close tab
+        self.execute_script("%s.shadowRoot.querySelector('cr-button[focus-type=\"cancel\"]').click()" % (downloadFileSelector))
+        time.sleep(1)
+        self.execute_script("%s.shadowRoot.querySelector('cr-icon-button[id=\"remove\"]').click()" % (downloadFileSelector))
+        time.sleep(1)
+        self.close()
+
+        # return result
+        return (url, filename)
 
     def mark_identified_element(self, element, message=None):
         # FIXME
