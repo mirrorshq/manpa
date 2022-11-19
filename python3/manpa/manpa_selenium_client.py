@@ -53,7 +53,7 @@ class ManpaSeleniumWebDriver:
                 options.add_argument('--disable-popup-blocking')      # FIXME
                 if ua is not None:
                     options.add_argument('user-agent=' + ua)
-                options.add_argument('--proxy-server=http://ip:port')
+                #options.add_argument('--proxy-server=http://ip:port')
 
             # select google-chrome preferences
             prefs = dict()
