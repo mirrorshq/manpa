@@ -49,8 +49,9 @@ class ManpaSeleniumWebDriver:
                 options = selenium.webdriver.chrome.options.Options()
                 options.add_argument('--no-sandbox')                    # FIXME
                 options.add_argument('--ignore-ssl-error=yes')
-                options.add_argument('--ignore-certificate-errors')
-                options.add_argument('--disable-popup-blocking')      # FIXME
+                options.add_argument('--ignore-certificate-errors')     # FIXME
+                options.add_argument('--disable-popup-blocking')
+                options.add_argument('--no-default-browser-check')
                 if ua is not None:
                     options.add_argument('user-agent=' + ua)
                 #options.add_argument('--proxy-server=http://ip:port')
