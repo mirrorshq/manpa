@@ -46,7 +46,7 @@ class ManpaSeleniumWebDriver:
             # select chromium options
             options = []
             if True:
-                options = selenium.webdriver.chromium.options.Options()
+                options = selenium.webdriver.chrome.options.Options()
                 options.add_argument('--no-sandbox')                    # FIXME
                 options.add_argument('--ignore-ssl-error=yes')
                 options.add_argument('--ignore-certificate-errors')
