@@ -52,7 +52,7 @@ class ManpaSeleniumWebDriver:
                 options.add_argument('--ignore-certificate-errors')     # FIXME
                 options.add_argument('--disable-popup-blocking')
                 options.add_argument('--no-default-browser-check')
-                options.add_argument('--ozone-platform=x11')
+                options.add_argument('--ozone-platform=x11')            # FIXME: to use xvfb
                 if ua is not None:
                     options.add_argument('user-agent=' + ua)
                 #options.add_argument('--proxy-server=http://ip:port')
