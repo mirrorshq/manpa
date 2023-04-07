@@ -104,7 +104,7 @@ class ManpaSeleniumWebDriver:
         # open new tab as download manager
         self.execute_script("window.open()")
         self.switch_to.window(self.window_handles[-1])
-        self.get("chrome://downloads/")
+        self.get("chromium://downloads/")
         while self.execute_script("return %s" % (downloadManagerSelector)) is None:
             time.sleep(1)
         while self.execute_script("return %s" % (downloadFileSelector)) is None:
