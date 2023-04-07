@@ -43,10 +43,10 @@ class ManpaSeleniumWebDriver:
             # select User-Agent
             ua = ManpaUtil.getRandomUserAgent()
 
-            # select google-chrome options
+            # select chromium options
             options = []
             if True:
-                options = selenium.webdriver.chrome.options.Options()
+                options = selenium.webdriver.chromium.options.Options()
                 options.add_argument('--no-sandbox')                    # FIXME
                 options.add_argument('--ignore-ssl-error=yes')
                 options.add_argument('--ignore-certificate-errors')
@@ -55,7 +55,7 @@ class ManpaSeleniumWebDriver:
                     options.add_argument('user-agent=' + ua)
                 #options.add_argument('--proxy-server=http://ip:port')
 
-            # select google-chrome preferences
+            # select chromium preferences
             prefs = dict()
             if True:
                 # enable download capabilities
