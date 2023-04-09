@@ -59,10 +59,12 @@ class Manpa:
     DEFAULT_WIDTH = 1280
     DEFAULT_HEIGHT = 720
 
-    def __init__(self, width=None, height=None, downloadDir=None, videoLogFile=None, isDebug=False):
+    def __init__(self, width=None, height=None, downloadDir=None, proxy=None, videoLogFile=None, isDebug=False):
         self._width = width if width is not None else self.DEFAULT_WIDTH
         self._height = height if height is not None else self.DEFAULT_HEIGHT
         self._colordepth = 24
+
+        self._proxy = proxy
 
         if downloadDir is not None:
             self._downloadDir = downloadDir

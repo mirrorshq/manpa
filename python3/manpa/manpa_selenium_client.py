@@ -55,7 +55,8 @@ class ManpaSeleniumWebDriver:
                 options.add_argument('--ozone-platform=x11')            # FIXME: to use xvfb
                 if ua is not None:
                     options.add_argument('--user-agent=' + ua)
-                #options.add_argument('--proxy-server=http://ip:port')
+                if self._parent._proxy is not None:
+                    options.add_argument('--proxy-server=' + self._parent._proxy)
 
             # select chromium preferences
             prefs = dict()
