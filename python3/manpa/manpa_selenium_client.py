@@ -55,8 +55,8 @@ class ManpaSeleniumWebDriver:
                 options.add_argument('--ozone-platform=x11')            # FIXME: to use xvfb
                 if ua is not None:
                     options.add_argument('--user-agent=' + ua)
-                if self._parent._proxy is not None:
-                    options.add_argument('--proxy-server=' + self._parent._proxy)
+                if len(self._parent._proxyList) > 0:
+                    options.add_argument('--proxy-server=' + self._parent._proxyList[0])        # FIXME: get random proxy
 
             # select chromium preferences
             prefs = dict()
@@ -126,6 +126,9 @@ class ManpaSeleniumWebDriver:
 
         # return result
         return (url, filename)
+
+    def wait_download_complete_and_retrieve_downloaded_file(self):
+        assert False
 
     def mark_identified_element(self, element, message=None):
         # FIXME

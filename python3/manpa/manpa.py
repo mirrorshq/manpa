@@ -59,12 +59,15 @@ class Manpa:
     DEFAULT_WIDTH = 1280
     DEFAULT_HEIGHT = 720
 
-    def __init__(self, width=None, height=None, downloadDir=None, proxy=None, videoLogFile=None, isDebug=False):
+    def __init__(self, width=None, height=None, downloadDir=None, proxyList=None, videoLogFile=None, isDebug=False):
         self._width = width if width is not None else self.DEFAULT_WIDTH
         self._height = height if height is not None else self.DEFAULT_HEIGHT
         self._colordepth = 24
 
-        self._proxy = proxy
+        if proxyList is not None:
+            self._proxyList = proxyList
+        else:
+            self._proxyList = []
 
         if downloadDir is not None:
             self._downloadDir = downloadDir
@@ -124,5 +127,14 @@ class Manpa:
     def open_selenium_client(self):
         return ManpaSeleniumWebDriver(self)
 
-    def download_files(self, url, filename):
-        pass
+    def open_http_downloader(self):
+        assert False
+
+    def open_ftp_downloader(self):
+        assert False
+
+    def open_rsync_downloader(self):
+        assert False
+
+    def open_bittorrent_downloader(self):
+        assert False
