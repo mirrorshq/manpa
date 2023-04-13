@@ -30,7 +30,7 @@ import random
 import subprocess
 
 
-class ManpaWgetDownloader:
+class ManpaDownloaderWget:
 
     def __init__(self, parent):
         self._parent = parent
@@ -72,5 +72,5 @@ class ManpaWgetDownloader:
                 time.sleep(random.randint(10, 60))
 
 
-class ManpaWgetDownloaderProgress:
+class ManpaDownloaderProgress:
     pass
