@@ -35,7 +35,7 @@ class ManpaDownloaderWget:
     def __init__(self, parent):
         self._parent = parent
 
-    def download(self, url, filename=None, using_tmpfile=False, progress_callback=None, complete_callback=None):
+    def download(self, url, filename=None, using_tmpfile=False, progress_callback=None):
         assert url.startswith("http://") or url.startswith("https://") or url.startswith("ftp://")
         if filename is None:
             assert not using_tmpfile
