@@ -24,10 +24,40 @@
 # THE SOFTWARE.
 
 
-class ManpaDownloader:
+import os
+import time
+import subprocess
+
+
+class ManpaWgetDownloader:
 
     def __init__(self, parent):
         self._parent = parent
 
-    def download(self, url, filepath=None):
-        assert False
+    def download(self, url, filename=None, progress_callback=None):
+        assert url.startswith("http://") or url.startswith("https://") or url.startswith("ftp://")
+
+        if len(self._parent._proxyList) > 0:
+            envDict = {
+                'http_proxy': self._parent._proxyList[0],
+                'https_proxy': self._parent._proxyList[0],
+                'ftp_proxy': self._parent._proxyList[0],
+            }
+            envDict.update(os.environ)
+        else:
+            envDict = None
+
+        i = 0
+        while True:
+            try:
+                if filename is not None:
+                    subprocess.check_call(["wget", "--quiet", "-O", os.path.join(self._parent.downloadDir, filename), url], env=envDict)
+                else:
+                    subprocess.check_call(["wget", "--quiet", "-P", self._parent.downloadDir, url], env=envDict)
+                break
+            except subprocess.CalledProcessError:
+                if i < 10:
+                    time.sleep(60)
+                    i += 1
+                else:
+                    raise

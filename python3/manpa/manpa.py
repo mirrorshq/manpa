@@ -59,18 +59,18 @@ class Manpa:
     DEFAULT_WIDTH = 1280
     DEFAULT_HEIGHT = 720
 
-    def __init__(self, width=None, height=None, downloadDir=None, proxyList=None, videoLogFile=None, isDebug=False):
+    def __init__(self, width=None, height=None, download_dir=None, proxies=None, videoLogFile=None, isDebug=False):
         self._width = width if width is not None else self.DEFAULT_WIDTH
         self._height = height if height is not None else self.DEFAULT_HEIGHT
         self._colordepth = 24
 
-        if proxyList is not None:
-            self._proxyList = proxyList
+        if proxies is not None:
+            self._proxyList = proxies
         else:
             self._proxyList = []
 
-        if downloadDir is not None:
-            self._downloadDir = downloadDir
+        if download_dir is not None:
+            self._downloadDir = download_dir
             self._bTmpDownloadDir = False
         else:
             self._downloadDir = tempfile.mkdtemp()
@@ -90,6 +90,11 @@ class Manpa:
         self._httpClientList = []       # can be modified by client object
         self._seleniumClientList = []   # can be modified by client object
         self._intercepted = False       # can be modified by client object
+
+    def switch_download_dir(self, dir_path):
+        assert len(self._httpClientList) == 0
+        assert len(self._seleniumClientList) == 0
+        self._downloadDir = dir_path
 
     def dispose(self):
         self._intercepted = None
