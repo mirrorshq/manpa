@@ -35,6 +35,11 @@ class ManpaGeneralDownloader:
 
     def __init__(self, parent):
         self._parent = parent
+        self._parent._generalDownloaderList.append(self)
+
+    def dispose(self):
+        self._parent._generalDownloaderList.remove(self)
+        self._parent = None
 
     def download_file(self, url, filename=None, using_tmpfile=False, progress_callback=None):
         assert url.startswith("http://") or url.startswith("https://") or url.startswith("ftp://")
@@ -72,48 +77,6 @@ class ManpaGeneralDownloader:
 
         if using_tmpfile:
             os.rename(downloadingFullfn, targetFullfn)
-
-
-class ManpaFtpDownloader:
-
-    def __init__(self, parent):
-        self._parent = parent
-
-    def download_file(self, url, filename=None, using_tmpfile=False, progress_callback=None):
-        assert url.startswith("http://") or url.startswith("https://")
-        if filename is None:
-            assert not using_tmpfile
-
-        if len(self._parent._proxyList) > 0:
-            envDict = {
-                'http_proxy': self._parent._proxyList[0],
-                'https_proxy': self._parent._proxyList[0],
-                'ftp_proxy': self._parent._proxyList[0],
-            }
-            envDict.update(os.environ)
-        else:
-            envDict = None
-
-        downloadingFullfn = 
-
-
-        i = 0
-        while True:
-            try:
-                if filename is not None:
-                    if using_tmpfile:
-                        tmpfullfn = os.path.join(self._parent.downloadDir, ".downloading")
-                        subprocess.check_call(["wget", "-c", "--quiet", "-O", tmpfullfn, url], env=envDict)
-                        os.rename(tmpfullfn, os.path.join(self._parent.downloadDir, filename))
-                    else:
-                        subprocess.check_call(["wget", "-c", "--quiet", "-O", os.path.join(self._parent.downloadDir, filename), url], env=envDict)
-                else:
-                    subprocess.check_call(["wget", "-c", "--quiet", "-P", self._parent.downloadDir, url], env=envDict)
-                break
-            except subprocess.CalledProcessError:
-                progress_callback()
-                i += 1
-                time.sleep(random.randint(10, 60))
 
 
 @dataclass

@@ -87,17 +87,20 @@ class Manpa:
             if self._videoLogFile is not None:
                 self._videoRecordProc = ManpaUtil.createVideoRecordProcess(self._videoLogFile)
 
-        self._httpClientList = []       # can be modified by client object
-        self._seleniumClientList = []   # can be modified by client object
-        self._intercepted = False       # can be modified by client object
+        self._httpClientList = []           # can be modified by client object
+        self._seleniumClientList = []       # can be modified by client object
+        self._generalDownloaderList = []    # can be modified by client object
+        self._intercepted = False           # can be modified by client object
 
     def switch_download_dir(self, dir_path):
         assert len(self._httpClientList) == 0
         assert len(self._seleniumClientList) == 0
+        assert len(self._generalDownloaderList) == 0
         self._downloadDir = dir_path
 
     def dispose(self):
         self._intercepted = None
+        self._generalDownloaderList = None
         self._seleniumClientList = None
         self._httpClientList = None
         if self._videoRecordProc is not None:
@@ -132,8 +135,8 @@ class Manpa:
     def open_selenium_client(self):
         return ManpaSeleniumWebDriver(self)
 
-    def open_http_downloader(self):
-        assert False
+    def open_general_downloader(self):
+        return ManpaGeneralDownloader()
 
     def open_ftp_downloader(self):
         assert False
