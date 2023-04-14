@@ -94,8 +94,8 @@ class ManpaSeleniumWebDriver:
             except selenium.common.exceptions.WebDriverException as e:
                 while True:
                     if len(self._parent._proxyList) > 0:
-                        if "ERR_PROXY_CONNECTION_FAILED" in e.msg:
-                            break                                    # unknown error: net::ERR_PROXY_CONNECTION_FAILED
+                        if "net::ERR_PROXY_CONNECTION_FAILED" in e.msg:
+                            break                                       # unknown error: net::ERR_PROXY_CONNECTION_FAILED
                     raise
                 time.sleep(random.randrange(5, 10))
 
