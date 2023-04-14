@@ -86,8 +86,17 @@ class ManpaSeleniumWebDriver:
             self._parent = None
 
     def get_and_wait(self, url):
-        self._driver.get(url)
-        time.sleep(random.randrange(5, 10))
+        while True:
+            try:
+                self._driver.get(url)
+                time.sleep(random.randrange(5, 10))
+                break
+            except selenium.common.exceptions.WebDriverException as e:
+                if "ERR_PROXY_CONNECTION_FAILED" in e.msg:
+                    pass                                        # unknown error: net::ERR_PROXY_CONNECTION_FAILED
+                else:
+                    raise
+                time.sleep(random.randrange(5, 10))
 
     def click_and_wait(self, elem):
         try:
