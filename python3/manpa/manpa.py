@@ -35,6 +35,7 @@ import shutil
 import tempfile
 import xvfbwrapper
 from .manpa_util import ManpaUtil
+from .manpa_downloader import ManpaDownloader
 from .manpa_selenium_client import ManpaSeleniumWebDriver
 
 
@@ -59,7 +60,7 @@ class Manpa:
     DEFAULT_WIDTH = 1280
     DEFAULT_HEIGHT = 720
 
-    def __init__(self, width=None, height=None, download_dir=None, proxies=None, videoLogFile=None, isDebug=False):
+    def __init__(self, width=None, height=None, tmp_dir=None, proxies=None, videoLogFile=None, isDebug=False):
         self._width = width if width is not None else self.DEFAULT_WIDTH
         self._height = height if height is not None else self.DEFAULT_HEIGHT
         self._colordepth = 24
@@ -69,12 +70,12 @@ class Manpa:
         else:
             self._proxyList = []
 
-        if download_dir is not None:
-            self._downloadDir = download_dir
-            self._bTmpDownloadDir = False
+        if tmp_dir is not None:
+            self._tmpDir = tmp_dir
+            self._bAutoRemoveTmpDir = False
         else:
-            self._downloadDir = tempfile.mkdtemp()
-            self._bTmpDownloadDir = True
+            self._tmpDir = tempfile.mkdtemp()
+            self._bAutoRemoveTmpDir = True
 
         self._videoLogFile = videoLogFile
         self._isDebug = isDebug
@@ -89,18 +90,12 @@ class Manpa:
 
         self._httpClientList = []           # can be modified by client object
         self._seleniumClientList = []       # can be modified by client object
-        self._generalDownloaderList = []    # can be modified by client object
+        self._downloader = None             # can be modified by client object
         self._intercepted = False           # can be modified by client object
-
-    def switch_download_dir(self, dir_path):
-        assert len(self._httpClientList) == 0
-        assert len(self._seleniumClientList) == 0
-        assert len(self._generalDownloaderList) == 0
-        self._downloadDir = dir_path
 
     def dispose(self):
         self._intercepted = None
-        self._generalDownloaderList = None
+        self._downloader = None
         self._seleniumClientList = None
         self._httpClientList = None
         if self._videoRecordProc is not None:
@@ -112,10 +107,10 @@ class Manpa:
             self._xvfb = None
         self._isDebug = None
         self._videoLogFile = None
-        if self._bTmpDownloadDir:
-            shutil.rmtree(self._downloadDir)
-        self._bTmpDownloadDir = None
-        self._downloadDir = None
+        if self._bAutoRemoveTmpDir:
+            shutil.rmtree(self._tmpDir)
+        self._bAutoRemoveTmpDir = None
+        self._tmpDir = None
         self._colordepth = None
         self._height = None
         self._width = None
@@ -135,8 +130,12 @@ class Manpa:
     def open_selenium_client(self):
         return ManpaSeleniumWebDriver(self)
 
-    def open_general_downloader(self):
-        return ManpaGeneralDownloader()
+    def open_downloader(self):
+        if self._downloader is not None:
+            return self._downloader
+        else:
+            self._downloader = ManpaDownloader()
+            return self._downloader
 
     def open_ftp_downloader(self):
         assert False

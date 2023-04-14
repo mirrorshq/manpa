@@ -63,7 +63,7 @@ class ManpaSeleniumWebDriver:
             if True:
                 # enable download capabilities
                 prefs.update({
-                    "download.default_directory": self._parent._downloadDir,
+                    "download.default_directory": self._parent._tmpDir,
                     "download.prompt_for_download": False,
                     "download.directory_upgrade": True,
                     "safebrowsing.enabled": False,

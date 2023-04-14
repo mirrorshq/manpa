@@ -29,17 +29,22 @@ import time
 import random
 import subprocess
 from dataclasses import dataclass
+from .manpa_util import ManpaUtil
 
 
-class ManpaGeneralDownloader:
+class ManpaDownloader:
 
     def __init__(self, parent):
         self._parent = parent
-        self._parent._generalDownloaderList.append(self)
+        self._working = False
 
     def dispose(self):
-        self._parent._generalDownloaderList.remove(self)
+        assert self._parent._downloader == self
+        self._parent._downloader = None
         self._parent = None
+
+    def add_url(self):
+        pass
 
     def download_file(self, url, filename=None, using_tmpfile=False, progress_callback=None):
         assert url.startswith("http://") or url.startswith("https://") or url.startswith("ftp://")
@@ -81,4 +86,4 @@ class ManpaGeneralDownloader:
 
 @dataclass
 class ManpaDownloadProgress:
-    status: enum
+    status: int
