@@ -28,15 +28,59 @@ import os
 import time
 import random
 import subprocess
+from dataclasses import dataclass
 
 
-class ManpaDownloaderWget:
+class ManpaGeneralDownloader:
 
     def __init__(self, parent):
         self._parent = parent
 
-    def download(self, url, filename=None, using_tmpfile=False, progress_callback=None):
+    def download_file(self, url, filename=None, using_tmpfile=False, progress_callback=None):
         assert url.startswith("http://") or url.startswith("https://") or url.startswith("ftp://")
+        if filename is None:
+            assert not using_tmpfile
+
+        if len(self._parent._proxyList) > 0:
+            envDict = {
+                'http_proxy': self._parent._proxyList[0],
+                'https_proxy': self._parent._proxyList[0],
+                'ftp_proxy': self._parent._proxyList[0],
+            }
+            envDict.update(os.environ)
+        else:
+            envDict = None
+
+        targetFullfn = os.path.join(self._parent.downloadDir, filename)
+        if using_tmpfile:
+            downloadingFullfn = os.path.join(self._parent.downloadDir, ".downloading")
+        else:
+            downloadingFullfn = targetFullfn
+
+        ManpaUtil.forceDelete(downloadingFullfn)
+        ManpaUtil.forceDelete(targetFullfn)
+
+        i = 0
+        while True:
+            try:
+                subprocess.check_call(["wget", "-c", "--quiet", "-O", downloadingFullfn, url], env=envDict)
+                break
+            except subprocess.CalledProcessError:
+                progress_callback()
+                time.sleep(random.randint(10, 60))
+                i += 1
+
+        if using_tmpfile:
+            os.rename(downloadingFullfn, targetFullfn)
+
+
+class ManpaFtpDownloader:
+
+    def __init__(self, parent):
+        self._parent = parent
+
+    def download_file(self, url, filename=None, using_tmpfile=False, progress_callback=None):
+        assert url.startswith("http://") or url.startswith("https://")
         if filename is None:
             assert not using_tmpfile
 
@@ -72,5 +116,6 @@ class ManpaDownloaderWget:
                 time.sleep(random.randint(10, 60))
 
 
-class ManpaDownloaderProgress:
-    pass
+@dataclass
+class ManpaDownloadProgress:
+    status: enum
