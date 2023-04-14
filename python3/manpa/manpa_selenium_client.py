@@ -95,7 +95,9 @@ class ManpaSeleniumWebDriver:
                 while True:
                     if len(self._parent._proxyList) > 0:
                         if "net::ERR_PROXY_CONNECTION_FAILED" in e.msg:
-                            break                                       # unknown error: net::ERR_PROXY_CONNECTION_FAILED
+                            break                                           # unknown error: net::ERR_PROXY_CONNECTION_FAILED
+                        if "net::ERR_TUNNEL_CONNECTION_FAILED" in e.msg:
+                            break                                           # unknown error: net::ERR_TUNNEL_CONNECTION_FAILED
                     raise
                 time.sleep(random.randrange(5, 10))
 
