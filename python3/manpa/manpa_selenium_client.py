@@ -108,10 +108,17 @@ class ManpaSeleniumWebDriver:
             ManpaUtil.waitRandomTime()
 
         # dismiss mask
-        print("debug1")
+        driver = self._driver
+        win_width = driver.execute_script('return document.documentElement.clientWidth')
+        win_height = driver.execute_script('return document.documentElement.clientHeight')
+        print("debug1, %d, %d" % (win_width, win_height))
         for e in self._driver.find_elements(by=By.XPATH, value="//*"):
-            if SeleniumUtil.elementIsMask(self._driver, e):
-                print("mask found %s, %d" % (e.tag_name, e.value_of_css_property("z-index")))
+            elem = e
+            elem_left_bound = elem.location.get('x')
+            elem_top_bound = elem.location.get('y')
+            elem_width = elem.size.get('width')
+            elem_height = elem.size.get('height')
+            print("found %s,\t%d,\t%d,\t%d,\t%d,\t%d" % (e.tag_name, elem_left_bound, elem_top_bound, elem_width, elem_height, e.value_of_css_property("z-index")))
 
         assert False
 
