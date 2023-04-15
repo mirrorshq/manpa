@@ -109,7 +109,7 @@ class ManpaSeleniumWebDriver:
         while True:
             maskElem = SeleniumUtil.findMaskElement(self._driver)
             if maskElem is None:
-                print("mask found %d" % (maskElem.value_of_css_property("z-index")))
+                print("mask found %s, %d" % (maskElem.tag_name, maskElem.value_of_css_property("z-index")))
                 ManpaUtil.waitRandomTime()
                 break
             SeleniumUtil.removeElement(self._driver, maskElem)
