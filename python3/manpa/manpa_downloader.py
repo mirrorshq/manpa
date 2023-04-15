@@ -120,7 +120,7 @@ class ManpaDownloadProgress:
 #         i = 0
 #         while True:
 #             try:
-#                 subprocess.check_call(["wget", "-c", "--quiet", "-O", downloadingFullfn, url], env=envDict)
+#                 subprocess.check_call(["wget", "-c", "-U", user-agent, "--quiet", "-O", downloadingFullfn, url], env=envDict)
 #                 break
 #             except subprocess.CalledProcessError:
 #                 progress_callback()
