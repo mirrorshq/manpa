@@ -118,7 +118,7 @@ class ManpaSeleniumWebDriver:
             elem_top_bound = elem.location.get('y')
             elem_width = elem.size.get('width')
             elem_height = elem.size.get('height')
-            print("found %s,\t%d,\t%d,\t%d,\t%d,\t%d" % (e.tag_name, elem_left_bound, elem_top_bound, elem_width, elem_height, e.value_of_css_property("z-index")))
+            print(f"found {e.tag_name}, {elem_left_bound}, {elem_top_bound}, {elem_width}, {elem_height}, {e.value_of_css_property('z-index')}")
 
         assert False
 
