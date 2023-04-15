@@ -109,7 +109,7 @@ class ManpaSeleniumWebDriver:
 
         # dismiss mask
         print("debug1")
-        for e in self._driver.find_elements_by_xpath("//*"):
+        for e in self._driver.find_elements(by=By.XPATH, value="//*"):
             if SeleniumUtil.elementIsMask(self._driver, e):
                 print("mask found %s, %d" % (e.tag_name, e.value_of_css_property("z-index")))
 
