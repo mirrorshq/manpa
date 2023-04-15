@@ -88,6 +88,7 @@ class ManpaSeleniumWebDriver:
         return self._driver.current_url
 
     def load(self, url):
+        # load page
         while True:
             try:
                 self._driver.get(url)
@@ -102,6 +103,24 @@ class ManpaSeleniumWebDriver:
                             break                                           # unknown error: net::ERR_TUNNEL_CONNECTION_FAILED
                     raise
                 ManpaUtil.waitRandomTime()
+
+        # process mask
+        
+
+
+
+
+
+        for buttonTag in driver.find_elements(by=By.XPATH, value=".//button"):
+
+
+
+
+
+
+
+
+
 
     def click(self, elem):
         try:

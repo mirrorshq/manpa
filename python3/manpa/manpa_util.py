@@ -34,6 +34,27 @@ import fake_useragent
 class SeleniumUtil:
 
     @staticmethod
+    def dismissDialogs(driver):
+        for buttonTag in driver.find_elements(by=By.XPATH, value=".//button"):
+
+
+
+    @staticmethod
+    def dismissPersonalDataDialog(driver):
+
+
+            *[lower-case(text())='consent']
+
+
+    @staticmethod
+    def dismissWeUseCookieDialog(driver):
+        for tag in driver.find_elements(by=By.XPATH, value=".//*[lower-case(text())='we use cookies']"):
+
+
+
+
+
+    @staticmethod
     def isElementCompletelyInViewport(driver, elem):
         elem_left_bound = elem.location.get('x')
         elem_top_bound = elem.location.get('y')
