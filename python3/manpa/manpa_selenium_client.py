@@ -95,6 +95,8 @@ class ManpaSeleniumWebDriver:
                 self._driver.get(url)
                 ManpaUtil.waitRandomTime()
                 break
+            except selenium.common.exceptions.TimeoutException:
+                pass
             except selenium.common.exceptions.WebDriverException as e:
                 while True:
                     if len(self._parent._proxyList) > 0:
@@ -103,7 +105,7 @@ class ManpaSeleniumWebDriver:
                         if "net::ERR_TUNNEL_CONNECTION_FAILED" in e.msg:
                             break                                           # unknown error: net::ERR_TUNNEL_CONNECTION_FAILED
                     raise
-                ManpaUtil.waitRandomTime()
+            ManpaUtil.waitRandomTime()
 
         # dismiss mask
         print("debug1")
