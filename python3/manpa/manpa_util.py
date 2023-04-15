@@ -72,7 +72,7 @@ class ManpaUtil:
             return None
 
     @staticmethod
-    def waitRandomTime(self, bLong=False):
+    def waitRandomTime(bLong=False):
         if bLong:
             time.sleep(random.randrange(5, 10))
         else:
