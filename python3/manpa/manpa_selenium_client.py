@@ -103,7 +103,7 @@ class ManpaSeleniumWebDriver:
 
     def click_and_wait(self, elem):
         try:
-            self._driver.click(elem)
+            elem.click()
             time.sleep(random.randrange(5, 10))
         except selenium.common.exceptions.ElementClickInterceptedException:
             self._parent._intercepted = True
