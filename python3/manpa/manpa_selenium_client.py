@@ -25,7 +25,6 @@
 
 
 import time
-import random
 import selenium
 import selenium.webdriver
 from .manpa_util import ManpaUtil, SeleniumUtil
