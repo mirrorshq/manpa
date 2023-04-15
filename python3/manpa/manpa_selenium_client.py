@@ -116,7 +116,7 @@ class ManpaSeleniumWebDriver:
 
     # deprecated
     def get_and_wait(self, url):
-        self.load_url(url)
+        self.load(url)
 
     # deprecated
     def click_and_wait(self, elem):
