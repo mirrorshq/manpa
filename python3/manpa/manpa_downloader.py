@@ -43,10 +43,53 @@ class ManpaDownloader:
         self._parent._downloader = None
         self._parent = None
 
-    def add_url(self):
+    def download(self, download_item_list, progress_callback=None):
         pass
 
-    def download_file(self, url, filename=None, using_tmpfile=False, progress_callback=None):
+
+class ManpaDownloadItem:
+    pass
+
+
+class ManpaDownloadItemGeneralFile(ManpaDownloadItem):
+    pass
+
+# def __init__(self, **kwargs):
+#     assert "url" in kwargs:
+    
+#     item_type, url, local_file_path=None, target_dir_path=None, local_file_name=None, using_temp_name=False):
+#     assert item_type in [self.ITEM_TYPE_FILE, ITEM_TYPE_DIR]
+#     assert url.startswith("http://") or url.startswith("https://") or url.startswith("ftp://")
+
+
+
+class ManpaDownloadItemGeneralDir(ManpaDownloadItem):
+    pass
+
+
+class ManpaDownloadItemRsync(ManpaDownloadItem):
+    pass
+
+
+class ManpaDownloadItemBittorrent(ManpaDownloadItem):
+    pass
+
+
+class ManpaDownloadItemBaiduPan(ManpaDownloadItem):
+    pass
+
+
+class ManpaDownloadItemAliYunPan(ManpaDownloadItem):
+    pass
+
+
+
+
+
+
+
+
+    def download_file(self, url, filename=None, using_tmpfile=False, ):
         assert url.startswith("http://") or url.startswith("https://") or url.startswith("ftp://")
         if filename is None:
             assert not using_tmpfile
@@ -82,6 +125,23 @@ class ManpaDownloader:
 
         if using_tmpfile:
             os.rename(downloadingFullfn, targetFullfn)
+
+
+class ManpaDownloadItem:
+
+    ITEM_TYPE_FILE = 0
+    ITEM_TYPE_DIR = 1
+
+    def __init__(self, item_type, url, local_file_path=None, target_dir_path=None, local_file_name=None, using_temp_name=False, progress_callback=None):
+        assert item_type in [self.ITEM_TYPE_FILE, ITEM_TYPE_DIR]
+        assert url.startswith("http://") or url.startswith("https://") or url.startswith("ftp://")
+
+        self._url = url
+
+    url: str
+    local_path: str
+    using_tmpfile: bool
+
 
 
 @dataclass

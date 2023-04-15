@@ -136,12 +136,3 @@ class Manpa:
         else:
             self._downloader = ManpaDownloader()
             return self._downloader
-
-    def open_ftp_downloader(self):
-        assert False
-
-    def open_rsync_downloader(self):
-        assert False
-
-    def open_bittorrent_downloader(self):
-        assert False
