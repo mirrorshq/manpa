@@ -73,10 +73,10 @@ class ManpaSeleniumWebDriver:
             options.add_experimental_option("prefs", prefs)
             self._driver = selenium.webdriver.Chrome(options=options)
         except Exception:
-            self.quit()
+            self.dispose()
             raise
 
-    def quit(self):
+    def dispose(self):
         if self._driver is not None:
             self._driver.quit()
             self._driver = None
@@ -84,7 +84,10 @@ class ManpaSeleniumWebDriver:
             self._parent._seleniumClientList.remove(self)
             self._parent = None
 
-    def get_and_wait(self, url):
+    def get_current_url(self):
+        return self._driver.current_url
+
+    def load(self, url):
         while True:
             try:
                 self._driver.get(url)
@@ -100,7 +103,7 @@ class ManpaSeleniumWebDriver:
                     raise
                 ManpaUtil.waitRandomTime()
 
-    def click_and_wait(self, elem):
+    def click(self, elem):
         try:
             if not SeleniumUtil.isElementCompletelyInViewport(self._driver, elem):
                 SeleniumUtil.moveElementToCenterOfViewPort(self._driver, elem)
@@ -110,6 +113,14 @@ class ManpaSeleniumWebDriver:
         except selenium.common.exceptions.ElementClickInterceptedException:
             self._parent._intercepted = True
             raise InterceptionDetectedException()
+
+    # deprecated
+    def get_and_wait(self, url):
+        self.load_url(url)
+
+    # deprecated
+    def click_and_wait(self, elem):
+        self.click(elem)
 
     def retrieve_download_information_and_remove_download(self):
         # return (url, filename)
@@ -167,7 +178,7 @@ class ManpaSeleniumWebDriver:
         return self
 
     def __exit__(self, type, value, traceback):
-        self.quit()
+        self.dispose()
 
 
 class ManpaSeleniumWebElement:
