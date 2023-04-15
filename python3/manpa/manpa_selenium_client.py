@@ -28,8 +28,8 @@ import time
 import random
 import selenium
 import selenium.webdriver
-from manpa.manpa_util import ManpaUtil
-from manpa.manpa_exception import InterceptionDetectedException
+from .manpa_util import ManpaUtil, SeleniumUtil
+from .manpa_exception import InterceptionDetectedException
 
 
 class ManpaSeleniumWebDriver:
@@ -89,7 +89,7 @@ class ManpaSeleniumWebDriver:
         while True:
             try:
                 self._driver.get(url)
-                time.sleep(random.randrange(5, 10))
+                ManpaUtil.waitRandomTime()
                 break
             except selenium.common.exceptions.WebDriverException as e:
                 while True:
@@ -99,12 +99,15 @@ class ManpaSeleniumWebDriver:
                         if "net::ERR_TUNNEL_CONNECTION_FAILED" in e.msg:
                             break                                           # unknown error: net::ERR_TUNNEL_CONNECTION_FAILED
                     raise
-                time.sleep(random.randrange(5, 10))
+                ManpaUtil.waitRandomTime()
 
     def click_and_wait(self, elem):
         try:
+            if not SeleniumUtil.isElementCompletelyInViewport(self._driver, elem):
+                SeleniumUtil.moveElementToCenterOfViewPort(self._driver, elem)
+                ManpaUtil.waitRandomTime()
             elem.click()
-            time.sleep(random.randrange(5, 10))
+            ManpaUtil.waitRandomTime()
         except selenium.common.exceptions.ElementClickInterceptedException:
             self._parent._intercepted = True
             raise InterceptionDetectedException()
