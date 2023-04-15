@@ -131,6 +131,21 @@ class ManpaSeleniumWebDriver:
 
         assert False
 
+
+function getRealZIndex(element) {
+  let zIndex = null;
+  while (element && element !== document.body) {
+    const computedStyle = window.getComputedStyle(element);
+    const currentZIndex = computedStyle.getPropertyValue('z-index');
+    if (currentZIndex !== 'auto') {
+      zIndex = parseInt(currentZIndex);
+      break;
+    }
+    element = element.parentElement;
+  }
+  return zIndex;
+}
+
         # dismiss mask
         while True:
             maskElem = SeleniumUtil.findMaskElement(self._driver)
