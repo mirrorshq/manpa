@@ -120,6 +120,15 @@ class ManpaSeleniumWebDriver:
             elem_height = elem.size.get('height')
             print(f"found {e.tag_name}, {elem_left_bound}, {elem_top_bound}, {elem_width}, {elem_height}, {e.value_of_css_property('z-index')}")
 
+elements = driver.find_elements_by_css_selector('your-selector')
+sorted_elements = driver.execute_script("""
+    return Array.from(arguments[0]).sort((a, b) => {
+        const aZIndex = parseInt(window.getComputedStyle(a).getPropertyValue('z-index'));
+        const bZIndex = parseInt(window.getComputedStyle(b).getPropertyValue('z-index'));
+        return aZIndex - bZIndex;
+    });
+""", elements)
+
         assert False
 
         # dismiss mask
