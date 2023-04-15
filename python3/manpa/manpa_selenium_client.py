@@ -107,7 +107,14 @@ class ManpaSeleniumWebDriver:
         # process mask
         
 
+# Find all elements with a z-index property
+elements = driver.find_elements(By.CSS_SELECTOR, "[style*='z-index']")
 
+# Get the maximum z-index value
+max_z_index = max([int(e.value_of_css_property("z-index")) for e in elements])
+
+# Find the element with the maximum z-index
+max_z_index_element = driver.find_element(By.CSS_SELECTOR, f"[style*='z-index:{max_z_index}']")
 
 
 
