@@ -27,6 +27,7 @@
 import time
 import selenium
 import selenium.webdriver
+from selenium.webdriver.common.by import By
 from .manpa_util import ManpaUtil, SeleniumUtil
 from .manpa_exception import InterceptionDetectedException
 
@@ -104,30 +105,24 @@ class ManpaSeleniumWebDriver:
                     raise
                 ManpaUtil.waitRandomTime()
 
-        # process mask
-        
+        # dismiss mask
+        while True:
+            maskElem = SeleniumUtil.findMaskElement(self._driver)
+            if maskElem is None:
+                print("mask found")
+                ManpaUtil.waitRandomTime()
+                break
+            SeleniumUtil.removeElement(self._driver, maskElem)
 
-# Find all elements with a z-index property
-elements = driver.find_elements(By.CSS_SELECTOR, "[style*='z-index']")
-
-# Get the maximum z-index value
-max_z_index = max([int(e.value_of_css_property("z-index")) for e in elements])
-
-# Find the element with the maximum z-index
-max_z_index_element = driver.find_element(By.CSS_SELECTOR, f"[style*='z-index:{max_z_index}']")
-
-
-
-        for buttonTag in driver.find_elements(by=By.XPATH, value=".//button"):
-
-
-
-
-
-
-
-
-
+        # dismiss floating dialogs
+        if True:
+            # FIXME: dynamicwallpaper.club
+            tags = self._driver.find_elements(by=By.XPATH, value=".//seciont[@class='cookieControl']")
+            if len(tags) > 0:
+                print("cookie dialog found")
+                ManpaUtil.waitRandomTime()
+                assert len(tags) == 1
+                SeleniumUtil.removeElement(self._driver, tags[0])
 
     def click(self, elem):
         try:

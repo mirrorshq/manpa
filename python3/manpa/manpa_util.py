@@ -27,6 +27,7 @@
 import os
 import time
 import random
+import selenium
 import subprocess
 import fake_useragent
 
@@ -34,25 +35,31 @@ import fake_useragent
 class SeleniumUtil:
 
     @staticmethod
-    def dismissDialogs(driver):
-        for buttonTag in driver.find_elements(by=By.XPATH, value=".//button"):
-
-
-
-    @staticmethod
-    def dismissPersonalDataDialog(driver):
-
-
-            *[lower-case(text())='consent']
-
+    def findMaskElement(driver):
+        elements = driver.find_elements(selenium.webdriver.common.by.By.CSS_SELECTOR, "[style*='z-index']")
+        if len(elements) > 0:
+            max_z_index = max([int(e.value_of_css_property("z-index")) for e in elements])
+            max_z_index_element = driver.find_element(selenium.webdriver.common.by.By.CSS_SELECTOR, "[style*='z-index:%d']" % (max_z_index))
+            if SeleniumUtil.elementIsMask(max_z_index_element):
+                return max_z_index_element
+        return None
 
     @staticmethod
-    def dismissWeUseCookieDialog(driver):
-        for tag in driver.find_elements(by=By.XPATH, value=".//*[lower-case(text())='we use cookies']"):
+    def elementIsMask(driver, elem):
+        # check opacity
 
+        elem_left_bound = elem.location.get('x')
+        elem_top_bound = elem.location.get('y')
+        elem_width = elem.size.get('width')
+        elem_height = elem.size.get('height')
 
+        win_width = driver.execute_script('return document.documentElement.clientWidth')
+        win_height = driver.execute_script('return document.documentElement.clientHeight')
 
-
+        return all((0 == elem_left_bound,
+                    win_width == elem_width,
+                    0 == elem_top_bound,
+                    win_height == elem_height))
 
     @staticmethod
     def isElementCompletelyInViewport(driver, elem):
@@ -78,6 +85,10 @@ class SeleniumUtil:
     @staticmethod
     def moveElementToCenterOfViewPort(driver, elem):
         driver.execute_script('arguments[0].scrollIntoView({block: "center", inline: "center"})', elem)
+
+    @staticmethod
+    def removeElement(driver, elem):
+        driver.execute_script('arguments[0].remove()', elem)
 
 
 class ManpaUtil:
