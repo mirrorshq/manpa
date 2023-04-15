@@ -83,67 +83,67 @@ class ManpaDownloadItemAliYunPan(ManpaDownloadItem):
     pass
 
 
-
-
-
-
-
-
-    def download_file(self, url, filename=None, using_tmpfile=False, ):
-        assert url.startswith("http://") or url.startswith("https://") or url.startswith("ftp://")
-        if filename is None:
-            assert not using_tmpfile
-
-        if len(self._parent._proxyList) > 0:
-            envDict = {
-                'http_proxy': self._parent._proxyList[0],
-                'https_proxy': self._parent._proxyList[0],
-                'ftp_proxy': self._parent._proxyList[0],
-            }
-            envDict.update(os.environ)
-        else:
-            envDict = None
-
-        targetFullfn = os.path.join(self._parent.downloadDir, filename)
-        if using_tmpfile:
-            downloadingFullfn = os.path.join(self._parent.downloadDir, ".downloading")
-        else:
-            downloadingFullfn = targetFullfn
-
-        ManpaUtil.forceDelete(downloadingFullfn)
-        ManpaUtil.forceDelete(targetFullfn)
-
-        i = 0
-        while True:
-            try:
-                subprocess.check_call(["wget", "-c", "--quiet", "-O", downloadingFullfn, url], env=envDict)
-                break
-            except subprocess.CalledProcessError:
-                progress_callback()
-                time.sleep(random.randint(10, 60))
-                i += 1
-
-        if using_tmpfile:
-            os.rename(downloadingFullfn, targetFullfn)
-
-
-class ManpaDownloadItem:
-
-    ITEM_TYPE_FILE = 0
-    ITEM_TYPE_DIR = 1
-
-    def __init__(self, item_type, url, local_file_path=None, target_dir_path=None, local_file_name=None, using_temp_name=False, progress_callback=None):
-        assert item_type in [self.ITEM_TYPE_FILE, ITEM_TYPE_DIR]
-        assert url.startswith("http://") or url.startswith("https://") or url.startswith("ftp://")
-
-        self._url = url
-
-    url: str
-    local_path: str
-    using_tmpfile: bool
-
-
-
 @dataclass
 class ManpaDownloadProgress:
     status: int
+
+
+
+
+
+
+
+#     def download_file(self, url, filename=None, using_tmpfile=False, ):
+#         assert url.startswith("http://") or url.startswith("https://") or url.startswith("ftp://")
+#         if filename is None:
+#             assert not using_tmpfile
+
+#         if len(self._parent._proxyList) > 0:
+#             envDict = {
+#                 'http_proxy': self._parent._proxyList[0],
+#                 'https_proxy': self._parent._proxyList[0],
+#                 'ftp_proxy': self._parent._proxyList[0],
+#             }
+#             envDict.update(os.environ)
+#         else:
+#             envDict = None
+
+#         targetFullfn = os.path.join(self._parent.downloadDir, filename)
+#         if using_tmpfile:
+#             downloadingFullfn = os.path.join(self._parent.downloadDir, ".downloading")
+#         else:
+#             downloadingFullfn = targetFullfn
+
+#         ManpaUtil.forceDelete(downloadingFullfn)
+#         ManpaUtil.forceDelete(targetFullfn)
+
+#         i = 0
+#         while True:
+#             try:
+#                 subprocess.check_call(["wget", "-c", "--quiet", "-O", downloadingFullfn, url], env=envDict)
+#                 break
+#             except subprocess.CalledProcessError:
+#                 progress_callback()
+#                 time.sleep(random.randint(10, 60))
+#                 i += 1
+
+#         if using_tmpfile:
+#             os.rename(downloadingFullfn, targetFullfn)
+
+
+# class ManpaDownloadItem:
+
+#     ITEM_TYPE_FILE = 0
+#     ITEM_TYPE_DIR = 1
+
+#     def __init__(self, item_type, url, local_file_path=None, target_dir_path=None, local_file_name=None, using_temp_name=False, progress_callback=None):
+#         assert item_type in [self.ITEM_TYPE_FILE, ITEM_TYPE_DIR]
+#         assert url.startswith("http://") or url.startswith("https://") or url.startswith("ftp://")
+
+#         self._url = url
+
+#     url: str
+#     local_path: str
+#     using_tmpfile: bool
+
+
