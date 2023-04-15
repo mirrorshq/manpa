@@ -106,6 +106,14 @@ class ManpaSeleniumWebDriver:
                 ManpaUtil.waitRandomTime()
 
         # dismiss mask
+        print("debug1")
+        for e in self._driver.find_elements_by_xpath("//*"):
+            if SeleniumUtil.elementIsMask(self._driver, e):
+                print("mask found %s, %d" % (maskElem.tag_name, maskElem.value_of_css_property("z-index")))
+
+        assert False
+
+        # dismiss mask
         while True:
             maskElem = SeleniumUtil.findMaskElement(self._driver)
             if maskElem is None:
