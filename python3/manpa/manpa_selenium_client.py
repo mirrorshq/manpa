@@ -130,6 +130,7 @@ class ManpaSeleniumWebDriver:
     def retrieve_download_information_and_remove_download(self):
         # return (url, filename)
         # webdriver.find_element is not valid here because download page uses shadow DOM
+        # assume currently we are viewing the last tab
 
         downloadManagerSelector = "document.querySelector('downloads-manager')"
         downloadFileSelector = "%s.shadowRoot.querySelector('#downloadsList downloads-item')" % (downloadManagerSelector)
@@ -147,12 +148,15 @@ class ManpaSeleniumWebDriver:
         url = self.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').href" % (downloadFileSelector))
         filename = self.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').text" % (downloadFileSelector))
 
-        # cancel download, delete download item, close tab
+        # cancel download, delete download item
         self.execute_script("%s.shadowRoot.querySelector('cr-button[focus-type=\"cancel\"]').click()" % (downloadFileSelector))
         time.sleep(1)
         self.execute_script("%s.shadowRoot.querySelector('cr-icon-button[id=\"remove\"]').click()" % (downloadFileSelector))
         time.sleep(1)
+
+        # close tab, switch to the tab we from (the above assume)
         self.close()
+        self.switch_to.window(self.window_handles[-1])
 
         # return result
         return (url, filename)
