@@ -107,54 +107,6 @@ class ManpaSeleniumWebDriver:
                     raise
             ManpaUtil.waitRandomTime()
 
-        # dismiss mask
-        driver = self._driver
-        win_width = driver.execute_script('return document.documentElement.clientWidth')
-        win_height = driver.execute_script('return document.documentElement.clientHeight')
-        print("debug1, %d, %d" % (win_width, win_height))
-        # tlist = self._driver.find_elements(by=By.XPATH, value="//body/descendant-or-self::*[contains(@style, 'z-index')]")
-        tlist = self._driver.find_elements(by=By.XPATH, value="//body/descendant-or-self::*[not(@hidden)]")
-        # tlist = driver.execute_script("""
-        #     return Array.from(arguments[0]).sort((a, b) => {
-        #         const aZIndex = parseInt(window.getComputedStyle(a).getPropertyValue('z-index'));
-        #         const bZIndex = parseInt(window.getComputedStyle(b).getPropertyValue('z-index'));
-        #         return aZIndex - bZIndex;
-        #     });
-        # """, tlist)
-        for e in tlist:
-            elem = e
-            elem_left_bound = elem.location.get('x')
-            elem_top_bound = elem.location.get('y')
-            elem_width = elem.size.get('width')
-            elem_height = elem.size.get('height')
-            if elem_left_bound == 0 and elem_top_bound == 0 and elem_width >= win_width and elem_height >= win_height:
-                if e.tag_name != "body":
-                    if e.value_of_css_property('z-index') != "auto":
-                        print(f"found {e.tag_name}, {elem_left_bound}, {elem_top_bound}, {elem_width}, {elem_height}, {e.value_of_css_property('z-index')}")
-
-        assert False
-
-
-
-        # dismiss mask
-        while True:
-            maskElem = SeleniumUtil.findMaskElement(self._driver)
-            if maskElem is None:
-                print("mask found %s, %d" % (maskElem.tag_name, maskElem.value_of_css_property("z-index")))
-                ManpaUtil.waitRandomTime()
-                break
-            SeleniumUtil.removeElement(self._driver, maskElem)
-
-        # dismiss floating dialogs
-        if True:
-            # FIXME: dynamicwallpaper.club
-            tags = self._driver.find_elements(by=By.XPATH, value=".//seciont[@class='cookieControl']")
-            if len(tags) > 0:
-                print("cookie dialog found")
-                ManpaUtil.waitRandomTime()
-                assert len(tags) == 1
-                SeleniumUtil.removeElement(self._driver, tags[0])
-
     def click(self, elem):
         try:
             if not SeleniumUtil.isElementCompletelyInViewport(self._driver, elem):

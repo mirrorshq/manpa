@@ -34,6 +34,7 @@ import fake_useragent
 
 class SeleniumUtil:
 
+    # FIXME: not usable
     @staticmethod
     def findMaskElement(driver):
         elements = driver.find_elements(selenium.webdriver.common.by.By.CSS_SELECTOR, "[style*='z-index']")
@@ -44,10 +45,9 @@ class SeleniumUtil:
                 return max_z_index_element
         return None
 
+    # FIXME: not usable
     @staticmethod
     def elementIsMask(driver, elem):
-        # check opacity
-
         elem_left_bound = elem.location.get('x')
         elem_top_bound = elem.location.get('y')
         elem_width = elem.size.get('width')
