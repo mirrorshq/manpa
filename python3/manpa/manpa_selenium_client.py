@@ -127,6 +127,7 @@ class ManpaSeleniumWebDriver:
             elem_top_bound = elem.location.get('y')
             elem_width = elem.size.get('width')
             elem_height = elem.size.get('height')
+            print(f"debug2 {e.tag_name}, {elem_left_bound}, {elem_top_bound}, {elem_width}, {elem_height}")
             if elem_left_bound == 0 and elem_top_bound == 0 and elem_width >= win_width and elem_height >= win_height:
                 if e.tag_name != "body":
                     if e.value_of_css_property('z-index') != "auto":
