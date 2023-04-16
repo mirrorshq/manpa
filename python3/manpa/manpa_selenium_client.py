@@ -123,8 +123,8 @@ class ManpaSeleniumWebDriver:
         # """, tlist)
         for e in tlist:
             elem = e
-            if e.value_of_css_property('z-index') == "auto":
-                continue
+            # if e.value_of_css_property('z-index') == "auto":
+            #     continue
             elem_left_bound = elem.location.get('x')
             elem_top_bound = elem.location.get('y')
             elem_width = elem.size.get('width')
