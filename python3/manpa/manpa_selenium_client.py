@@ -123,13 +123,14 @@ class ManpaSeleniumWebDriver:
         # """, tlist)
         for e in tlist:
             elem = e
-            # if e.value_of_css_property('z-index') == "auto":
-            #     continue
             elem_left_bound = elem.location.get('x')
             elem_top_bound = elem.location.get('y')
             elem_width = elem.size.get('width')
             elem_height = elem.size.get('height')
-            print(f"found {e.tag_name}, {elem_left_bound}, {elem_top_bound}, {elem_width}, {elem_height}, {e.value_of_css_property('z-index')}")
+            if elem_left_bound != 0 and elem_top_bound != 0 and elem_width >= win_width and elem_height >= win_height:
+                if e.tag_name != "body":
+                    if e.value_of_css_property('z-index') != "auto":
+                        print(f"found {e.tag_name}, {elem_left_bound}, {elem_top_bound}, {elem_width}, {elem_height}, {e.value_of_css_property('z-index')}")
 
         assert False
 
