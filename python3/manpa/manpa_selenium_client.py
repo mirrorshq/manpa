@@ -27,7 +27,6 @@
 import time
 import selenium
 import selenium.webdriver
-from selenium.webdriver.common.by import By
 from .manpa_util import ManpaUtil, SeleniumUtil
 from .manpa_exception import InterceptionDetectedException
 
@@ -57,6 +56,8 @@ class ManpaSeleniumWebDriver:
                     options.add_argument('--user-agent=' + ua)
                 if len(self._parent._proxyList) > 0:
                     options.add_argument('--proxy-server=' + self._parent._proxyList[0])        # FIXME: get random proxy
+                if self._parent._isDebug:
+                    options.add_argument('--window-size=%d,%d' % (self._parent._width, self._parent._height))       # non-debug model doesn't need it by using xvfb resolution
 
             # select chromium preferences
             prefs = dict()
