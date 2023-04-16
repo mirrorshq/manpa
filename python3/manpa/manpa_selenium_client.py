@@ -112,7 +112,8 @@ class ManpaSeleniumWebDriver:
         win_width = driver.execute_script('return document.documentElement.clientWidth')
         win_height = driver.execute_script('return document.documentElement.clientHeight')
         print("debug1, %d, %d" % (win_width, win_height))
-        tlist = self._driver.find_elements(by=By.XPATH, value="//body/descendant-or-self::*[contains(@style, 'z-index')]")
+        # tlist = self._driver.find_elements(by=By.XPATH, value="//body/descendant-or-self::*[contains(@style, 'z-index')]")
+        tlist = self._driver.find_elements(by=By.XPATH, value="//body/descendant-or-self::*")
         # tlist = driver.execute_script("""
         #     return Array.from(arguments[0]).sort((a, b) => {
         #         const aZIndex = parseInt(window.getComputedStyle(a).getPropertyValue('z-index'));
@@ -122,6 +123,8 @@ class ManpaSeleniumWebDriver:
         # """, tlist)
         for e in tlist:
             elem = e
+            if e.value_of_css_property('z-index') == "auto":
+                continue
             elem_left_bound = elem.location.get('x')
             elem_top_bound = elem.location.get('y')
             elem_width = elem.size.get('width')
