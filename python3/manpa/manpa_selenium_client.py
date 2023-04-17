@@ -122,7 +122,7 @@ class ManpaSeleniumWebDriver:
         self._click(elem)
         ManpaUtil.waitRandomTime()
 
-    def click_with_new_page_opened_in_new_tab(self, elem):
+    def click_for_new_page_in_new_tab(self, elem):
         assert self._curTabIndex == len(self._driver.window_handles) - 1
 
         oldCount = len(self._driver.window_handles)
@@ -168,9 +168,6 @@ class ManpaSeleniumWebDriver:
 
         # return result
         return (url, filename)
-
-    def click_and_wait_for_downloaded_file(self):
-        assert False
 
     def open_and_switch_to_new_tab(self, url):
         self._driver.execute_script("window.open()")
