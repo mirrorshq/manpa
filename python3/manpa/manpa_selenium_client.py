@@ -86,10 +86,7 @@ class ManpaSeleniumWebDriver:
             self._parent._seleniumClientList.remove(self)
             self._parent = None
 
-    def get_current_url(self):
-        return self._driver.current_url
-
-    def load(self, url):
+    def get_and_wait(self, url):
         # load page
         while True:
             try:
@@ -108,7 +105,7 @@ class ManpaSeleniumWebDriver:
                     raise
             ManpaUtil.waitRandomTime()
 
-    def click(self, elem):
+    def click_and_wait(self, elem):
         try:
             if not SeleniumUtil.isElementCompletelyInViewport(self._driver, elem):
                 SeleniumUtil.moveElementToCenterOfViewPort(self._driver, elem)
@@ -118,14 +115,6 @@ class ManpaSeleniumWebDriver:
         except selenium.common.exceptions.ElementClickInterceptedException:
             self._parent._intercepted = True
             raise InterceptionDetectedException()
-
-    # deprecated
-    def get_and_wait(self, url):
-        self.load(url)
-
-    # deprecated
-    def click_and_wait(self, elem):
-        self.click(elem)
 
     def retrieve_download_information_and_remove_download(self):
         # return (url, filename)
