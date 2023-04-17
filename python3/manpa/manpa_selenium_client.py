@@ -38,6 +38,7 @@ class ManpaSeleniumWebDriver:
         self._parent._seleniumClientList.append(self)
 
         self._driver = None
+        self._curTabIndex = None
         try:
             # select User-Agent
             ua = ManpaUtil.getRandomUserAgent()
@@ -74,11 +75,23 @@ class ManpaSeleniumWebDriver:
             # create webdriver object
             options.add_experimental_option("prefs", prefs)
             self._driver = selenium.webdriver.Chrome(options=options)
+
+            # create download tab
+            self._driver.get("chrome://downloads/")
+            self._driver.execute_script("window.open()")
+            self._driver.switch_to.window(self._driver.window_handles[-1])
+
+            # init self._curTabIndex
+            assert len(self._driver.window_handles) == 2
+            self._curTabIndex = len(self._driver.window_handles) - 1
+
         except Exception:
             self.dispose()
             raise
 
     def dispose(self):
+        if True:
+            self._curTabIndex = None
         if self._driver is not None:
             self._driver.quit()
             self._driver = None
@@ -105,17 +118,83 @@ class ManpaSeleniumWebDriver:
                     raise
             ManpaUtil.waitRandomTime()
 
-    def click_and_wait(self, elem):
-        try:
-            if not SeleniumUtil.isElementCompletelyInViewport(self._driver, elem):
-                SeleniumUtil.moveElementToCenterOfViewPort(self._driver, elem)
-                ManpaUtil.waitRandomTime()
-            elem.click()
-            ManpaUtil.waitRandomTime()
-        except selenium.common.exceptions.ElementClickInterceptedException:
-            self._parent._intercepted = True
-            raise InterceptionDetectedException()
+    def click_for_new_page(self, elem):
+        self._click(elem)
+        ManpaUtil.waitRandomTime()
 
+    def click_with_new_page_opened_in_new_tab(self, elem):
+        assert self._curTabIndex == len(self._driver.window_handles) - 1
+
+        oldCount = len(self._driver.window_handles)
+
+        self._click(elem)
+        ManpaUtil.waitRandomTime()
+
+        assert len(self._driver.window_handles) == oldCount + 1
+        self._curTabIndex = len(self._driver.window_handles) - 1
+
+    def click_for_download_information(self, elem):
+        # return (url, filename)
+        # webdriver.find_element is not valid here because download page uses shadow DOM
+        # assume currently we are viewing the last tab
+
+        downloadManagerSelector = "document.querySelector('downloads-manager')"
+        downloadFileSelector = "%s.shadowRoot.querySelector('#downloadsList downloads-item')" % (downloadManagerSelector)
+
+        # click
+        self._click(elem)
+
+        # goto download tab, wait for download to start
+        self._driver.switch_to.window(self._driver.window_handles[0])
+        while self._driver.execute_script("return %s" % (downloadManagerSelector)) is None:
+            time.sleep(1)
+        while self._driver.execute_script("return %s" % (downloadFileSelector)) is None:
+            time.sleep(1)
+
+        # get information
+        url = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').href" % (downloadFileSelector))
+        filename = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').text" % (downloadFileSelector))
+
+        # cancel download, delete download item
+        self._driver.execute_script("%s.shadowRoot.querySelector('cr-button[focus-type=\"cancel\"]').click()" % (downloadFileSelector))
+        time.sleep(1)
+        self._driver.execute_script("%s.shadowRoot.querySelector('cr-icon-button[id=\"remove\"]').click()" % (downloadFileSelector))
+        time.sleep(1)
+
+        # switch to the tab we from
+        assert len(self._driver.window_handles) == 2
+        assert self._curTabIndex == len(self._driver.window_handles) - 1
+        self._driver.switch_to.window(self._driver.window_handles[-1])
+
+        # return result
+        return (url, filename)
+
+    def click_and_wait_for_downloaded_file(self):
+        assert False
+
+    def open_and_switch_to_new_tab(self, url):
+        self._driver.execute_script("window.open()")
+        self._driver.switch_to.window(self._driver.window_handles[-1])
+        self._curTabIndex = len(self._driver.window_handles) - 1
+        self._load_page_and_wait(url)
+
+    def close_current_tab(self):
+        assert len(self._driver.window_handles) > 2
+        assert self._curTabIndex == len(self._driver.window_handles) - 1
+
+        self._driver.close()
+        self._driver.switch_to.window(self._driver.window_handles[-1])
+        self._curTabIndex = len(self._driver.window_handles) - 1
+
+    @property
+    def current_tab_index(self):
+        return self._curTabIndex - 1
+
+    # deprecated, use click_for_new_page() instead
+    def click_and_wait(self, elem):
+        self.click_for_new_page(elem)
+
+    # deprecated, use click_and_retrieve_download_information() instead
     def retrieve_download_information_and_remove_download(self):
         # return (url, filename)
         # webdriver.find_element is not valid here because download page uses shadow DOM
@@ -124,9 +203,11 @@ class ManpaSeleniumWebDriver:
         downloadManagerSelector = "document.querySelector('downloads-manager')"
         downloadFileSelector = "%s.shadowRoot.querySelector('#downloadsList downloads-item')" % (downloadManagerSelector)
 
+        # some assumption
+        assert len(self._driver.window_handles) == 2 and self._curTabIndex == len(self._driver.window_handles) - 1
+
         # open new tab as download manager
-        self._driver.execute_script("window.open()")
-        self._driver.switch_to.window(self._driver.window_handles[-1])
+        self._driver.switch_to.window(self._driver.window_handles[0])
         self._driver.get("chrome://downloads/")
         while self._driver.execute_script("return %s" % (downloadManagerSelector)) is None:
             time.sleep(1)
@@ -143,8 +224,7 @@ class ManpaSeleniumWebDriver:
         self._driver.execute_script("%s.shadowRoot.querySelector('cr-icon-button[id=\"remove\"]').click()" % (downloadFileSelector))
         time.sleep(1)
 
-        # close tab, switch to the tab we from (the above assume)
-        self._driver.close()
+        # switch to the tab we from
         self._driver.switch_to.window(self._driver.window_handles[-1])
 
         # return result
@@ -169,8 +249,36 @@ class ManpaSeleniumWebDriver:
         # FIXME
         return
 
+    def _load_page_and_wait(self, url):
+        while True:
+            try:
+                self._driver.get(url)
+                ManpaUtil.waitRandomTime()
+                break
+            except selenium.common.exceptions.TimeoutException:
+                pass
+            except selenium.common.exceptions.WebDriverException as e:
+                while True:
+                    if len(self._parent._proxyList) > 0:
+                        if "net::ERR_PROXY_CONNECTION_FAILED" in e.msg:
+                            break                                           # unknown error: net::ERR_PROXY_CONNECTION_FAILED
+                        if "net::ERR_TUNNEL_CONNECTION_FAILED" in e.msg:
+                            break                                           # unknown error: net::ERR_TUNNEL_CONNECTION_FAILED
+                    raise
+            ManpaUtil.waitRandomTime()
+
+    def _click(self, elem):
+        try:
+            if not SeleniumUtil.isElementCompletelyInViewport(self._driver, elem):
+                SeleniumUtil.moveElementToCenterOfViewPort(self._driver, elem)
+                ManpaUtil.waitRandomTime()
+            elem.click()
+        except selenium.common.exceptions.ElementClickInterceptedException:
+            self._parent._intercepted = True
+            raise InterceptionDetectedException()
+
     def __getattr__(self, attr):
-        if attr in ["switch_to"]:
+        if attr in ["get", "switch_to", "window_handles"]:
             raise AttributeError(f"'{self.__class__.name}' object has no attribute '{attr}'")       # ugly, from PEP-562, a string which is same as system error message
         return getattr(self._driver, attr)
 
