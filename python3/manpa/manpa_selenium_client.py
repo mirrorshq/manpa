@@ -170,6 +170,8 @@ class ManpaSeleniumWebDriver:
         return
 
     def __getattr__(self, attr):
+        if attr in ["switch_to"]:
+            raise AttributeError(f"'{self.__class__.name}' object has no attribute '{attr}'")       # ugly, from PEP-562, a string which is same as system error message
         return getattr(self._driver, attr)
 
     def __enter__(self):
