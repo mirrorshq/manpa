@@ -125,27 +125,27 @@ class ManpaSeleniumWebDriver:
         downloadFileSelector = "%s.shadowRoot.querySelector('#downloadsList downloads-item')" % (downloadManagerSelector)
 
         # open new tab as download manager
-        self.execute_script("window.open()")
-        self.switch_to.window(self.window_handles[-1])
-        self.get("chrome://downloads/")
-        while self.execute_script("return %s" % (downloadManagerSelector)) is None:
+        self._driver.execute_script("window.open()")
+        self._driver.switch_to.window(self._driver.window_handles[-1])
+        self._driver.get("chrome://downloads/")
+        while self._driver.execute_script("return %s" % (downloadManagerSelector)) is None:
             time.sleep(1)
-        while self.execute_script("return %s" % (downloadFileSelector)) is None:
+        while self._driver.execute_script("return %s" % (downloadFileSelector)) is None:
             time.sleep(1)
 
         # get information
-        url = self.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').href" % (downloadFileSelector))
-        filename = self.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').text" % (downloadFileSelector))
+        url = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').href" % (downloadFileSelector))
+        filename = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').text" % (downloadFileSelector))
 
         # cancel download, delete download item
-        self.execute_script("%s.shadowRoot.querySelector('cr-button[focus-type=\"cancel\"]').click()" % (downloadFileSelector))
+        self._driver.execute_script("%s.shadowRoot.querySelector('cr-button[focus-type=\"cancel\"]').click()" % (downloadFileSelector))
         time.sleep(1)
-        self.execute_script("%s.shadowRoot.querySelector('cr-icon-button[id=\"remove\"]').click()" % (downloadFileSelector))
+        self._driver.execute_script("%s.shadowRoot.querySelector('cr-icon-button[id=\"remove\"]').click()" % (downloadFileSelector))
         time.sleep(1)
 
         # close tab, switch to the tab we from (the above assume)
-        self.close()
-        self.switch_to.window(self.window_handles[-1])
+        self._driver.close()
+        self._driver.switch_to.window(self._driver.window_handles[-1])
 
         # return result
         return (url, filename)
