@@ -165,7 +165,7 @@ class ManpaSeleniumWebDriver:
                     break
                 
                 # some <a> tag opens a new tab for downloading, it should auto close after the download starts
-                # but sometimes, it doesn't
+                # but sometimes the download fails, refreshing it can solve the problem
                 if self._curTabIndex < len(self._driver.window_handles) - 1
                     assert self._curTabIndex == len(self._driver.window_handles) - 2
                     self._driver.switch_to.window(self._driver.window_handles[-1])
@@ -174,7 +174,7 @@ class ManpaSeleniumWebDriver:
 
                 time.sleep(1)
 
-            # get information, before the download completes
+            # get information BEFORE the download completes
             url = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').href" % (downloadFileSelector))
             filename = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').text" % (downloadFileSelector))
 
@@ -184,14 +184,14 @@ class ManpaSeleniumWebDriver:
             self._driver.execute_script("%s.shadowRoot.querySelector('cr-icon-button[id=\"remove\"]').click()" % (downloadFileSelector))
             time.sleep(1)
 
-            # close the not-auto-closed tab opened by some <a> tags
+            # close the not-auto-closed tab opened by some <a> tags, maybe due to download fail, maybe due to other reasons
             if self._curTabIndex < len(self._driver.window_handles) - 1
                 assert self._curTabIndex == len(self._driver.window_handles) - 2
                 self._driver.switch_to.window(self._driver.window_handles[-1])
                 self._driver.close()
-                self._driver.switch_to.window(self._driver.window_handles[0])
+                # we don't switch back to download tab here, because finally we must switch to the tab we are from
 
-            # switch to the tab we from
+            # switch to the tab we are from
             assert len(self._driver.window_handles) == 2
             self._driver.switch_to.window(self._driver.window_handles[-1])
 
