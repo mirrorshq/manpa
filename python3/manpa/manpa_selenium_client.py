@@ -100,23 +100,7 @@ class ManpaSeleniumWebDriver:
             self._parent = None
 
     def get_and_wait(self, url):
-        # load page
-        while True:
-            try:
-                self._driver.get(url)
-                ManpaUtil.waitRandomTime()
-                break
-            except selenium.common.exceptions.TimeoutException:
-                pass
-            except selenium.common.exceptions.WebDriverException as e:
-                while True:
-                    if len(self._parent._proxyList) > 0:
-                        if "net::ERR_PROXY_CONNECTION_FAILED" in e.msg:
-                            break                                           # unknown error: net::ERR_PROXY_CONNECTION_FAILED
-                        if "net::ERR_TUNNEL_CONNECTION_FAILED" in e.msg:
-                            break                                           # unknown error: net::ERR_TUNNEL_CONNECTION_FAILED
-                    raise
-            ManpaUtil.waitRandomTime()
+        self._load_page_and_wait(url)
 
     def click_for_new_page(self, elem):
         self._click(elem)
@@ -250,7 +234,6 @@ class ManpaSeleniumWebDriver:
         while True:
             try:
                 self._driver.get(url)
-                ManpaUtil.waitRandomTime()
                 break
             except selenium.common.exceptions.TimeoutException:
                 pass
@@ -263,6 +246,12 @@ class ManpaSeleniumWebDriver:
                             break                                           # unknown error: net::ERR_TUNNEL_CONNECTION_FAILED
                     raise
             ManpaUtil.waitRandomTime()
+
+        # be sure that the page is really loaded
+        assert self._driver.execute_script("return document.readyState") == "complete"
+
+        # in fact you'll never be sure that the page is really loaded, so we do a extra wait
+        ManpaUtil.waitRandomTime()
 
     def _click(self, elem):
         try:
