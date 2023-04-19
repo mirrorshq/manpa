@@ -126,7 +126,7 @@ class ManpaSeleniumWebDriver:
             try:
                 self.__pageLoadPostProcess()
                 break
-            except InternalWebDriverResumableError:
+            except InternalWebDriverRecoverableError:
                 ManpaUtil.waitRandomTime()
                 self._driver.refresh()
 
@@ -148,7 +148,7 @@ class ManpaSeleniumWebDriver:
             try:
                 self.__pageLoadPostProcess()
                 break
-            except InternalWebDriverResumableError:
+            except InternalWebDriverRecoverableError:
                 ManpaUtil.waitRandomTime()
                 self._driver.refresh()
 
@@ -279,7 +279,7 @@ class ManpaSeleniumWebDriver:
                 self.__get(url)
                 self.__pageLoadPostProcess()
                 break
-            except InternalWebDriverResumableError:
+            except InternalWebDriverRecoverableError:
                 ManpaUtil.waitRandomTime()
 
     def _click(self, elem):
@@ -296,13 +296,13 @@ class ManpaSeleniumWebDriver:
         try:
             self._driver.get(url)
         except selenium.common.exceptions.TimeoutException:
-            raise InternalWebDriverResumableError()
+            raise InternalWebDriverRecoverableError()
         except selenium.common.exceptions.WebDriverException as e:
             if len(self._parent._proxyList) > 0:
                 if "net::ERR_PROXY_CONNECTION_FAILED" in e.msg:
-                    raise InternalWebDriverResumableError()       # unknown error: net::ERR_PROXY_CONNECTION_FAILED
+                    raise InternalWebDriverRecoverableError()       # unknown error: net::ERR_PROXY_CONNECTION_FAILED
                 if "net::ERR_TUNNEL_CONNECTION_FAILED" in e.msg:
-                    raise InternalWebDriverResumableError()       # unknown error: net::ERR_TUNNEL_CONNECTION_FAILED
+                    raise InternalWebDriverRecoverableError()       # unknown error: net::ERR_TUNNEL_CONNECTION_FAILED
             raise
 
     def __pageLoadPostProcess(self):
@@ -310,19 +310,21 @@ class ManpaSeleniumWebDriver:
         while self._driver.execute_script("return document.readyState") != "complete":
             time.sleep(1)
 
-        # reload if some kinds of errors happen
+        # process errors
         tlist = self._driver.find_elements(by=By.XPATH, value=".//div[@class='error-code']")
         if len(tlist) > 0:
             assert len(tlist) == 1
             if tlist[0].text == "ERR_TIMED_OUT":
-                raise InternalWebDriverResumableError()
-            if tlist[0].text == "ERR_PROXY_CONNECTION_FAILED" and len(self._parent._proxyList) > 0:
-                raise InternalWebDriverResumableError()
-            if tlist[0].text == "ERR_TUNNEL_CONNECTION_FAILED" and len(self._parent._proxyList) > 0:
-                raise InternalWebDriverResumableError()
-            raise InternalWebDriverOtherError()
+                raise InternalWebDriverRecoverableError()
+            elif tlist[0].text == "ERR_PROXY_CONNECTION_FAILED" and len(self._parent._proxyList) > 0:
+                raise InternalWebDriverRecoverableError()
+            elif tlist[0].text == "ERR_TUNNEL_CONNECTION_FAILED" and len(self._parent._proxyList) > 0:
+                raise InternalWebDriverRecoverableError()
+            else:
+                # unrecoverable
+                raise InternalWebDriverOtherError()
 
-        # in fact you'll never be sure that the page is really loaded, so we do a extra wait
+        # in fact you'll never be sure that the page is really loaded, so we do an extra wait
         ManpaUtil.waitRandomTime()
 
     def __getattr__(self, attr):
@@ -354,7 +356,7 @@ class ManpaSeleniumWebElement:
         return getattr(self._elem, attr)
 
 
-class InternalWebDriverResumableError(Exception):
+class InternalWebDriverRecoverableError(Exception):
     pass
 
 
