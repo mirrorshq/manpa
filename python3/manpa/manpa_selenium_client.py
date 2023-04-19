@@ -79,6 +79,8 @@ class ManpaSeleniumWebDriver:
             # create download tab
             self._driver.get("chrome://downloads/")
             self._driver.execute_script("window.open()")
+            while self._driver.execute_script("return %s" % (downloadManagerSelector)) is None:
+                time.sleep(1)
             self._driver.switch_to.window(self._driver.window_handles[-1])
 
             # init self._curTabIndex
@@ -154,34 +156,47 @@ class ManpaSeleniumWebDriver:
         # click
         self._click(elem)
 
-        # we use javascript to select elements, webdriver.find_element is not valid here because download page uses shadow DOM
-        downloadManagerSelector = "document.querySelector('downloads-manager')"
-        downloadFileSelector = "%s.shadowRoot.querySelector('#downloadsList downloads-item')" % (downloadManagerSelector)
+        while True:
+            # wait for download to start
+            while True:
+                # wait in download tab
+                self._driver.switch_to.window(self._driver.window_handles[0])
+                if self._driver.execute_script("return %s" % (downloadFileSelector)) is not None:
+                    break
+                
+                # some <a> tag opens a new tab for downloading, it should auto close after the download starts
+                # but sometimes, it doesn't
+                if self._curTabIndex < len(self._driver.window_handles) - 1
+                    assert self._curTabIndex == len(self._driver.window_handles) - 2
+                    self._driver.switch_to.window(self._driver.window_handles[-1])
+                    if self._driver.execute_script("return document.readyState") == "complete":
+                        driver.navigate().refresh();
 
-        # goto download tab, wait for download to start
-        self._driver.switch_to.window(self._driver.window_handles[0])
-        while self._driver.execute_script("return %s" % (downloadManagerSelector)) is None:
+                time.sleep(1)
+
+            # get information
+            url = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').href" % (downloadFileSelector))
+            filename = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').text" % (downloadFileSelector))
+
+            # cancel download, delete download item
+            self._driver.execute_script("%s.shadowRoot.querySelector('cr-button[focus-type=\"cancel\"]').click()" % (downloadFileSelector))
             time.sleep(1)
-        while self._driver.execute_script("return %s" % (downloadFileSelector)) is None:
+            self._driver.execute_script("%s.shadowRoot.querySelector('cr-icon-button[id=\"remove\"]').click()" % (downloadFileSelector))
             time.sleep(1)
 
-        # get information
-        url = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').href" % (downloadFileSelector))
-        filename = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').text" % (downloadFileSelector))
+            # close the not-auto-closed tab opened by some <a> tags
+            if self._curTabIndex < len(self._driver.window_handles) - 1
+                assert self._curTabIndex == len(self._driver.window_handles) - 2
+                self._driver.switch_to.window(self._driver.window_handles[-1])
+                self._driver.close()
+                self._driver.switch_to.window(self._driver.window_handles[0])
 
-        # cancel download, delete download item
-        self._driver.execute_script("%s.shadowRoot.querySelector('cr-button[focus-type=\"cancel\"]').click()" % (downloadFileSelector))
-        time.sleep(1)
-        self._driver.execute_script("%s.shadowRoot.querySelector('cr-icon-button[id=\"remove\"]').click()" % (downloadFileSelector))
-        time.sleep(1)
+            # switch to the tab we from
+            assert len(self._driver.window_handles) == 2
+            self._driver.switch_to.window(self._driver.window_handles[-1])
 
-        # switch to the tab we from
-        assert len(self._driver.window_handles) == 2
-        assert self._curTabIndex == len(self._driver.window_handles) - 1
-        self._driver.switch_to.window(self._driver.window_handles[-1])
-
-        # return result
-        return (url, filename)
+            # return result
+            return (url, filename)
 
     def close_current_tab(self):
         assert len(self._driver.window_handles) > 2
@@ -208,9 +223,6 @@ class ManpaSeleniumWebDriver:
         # return (url, filename)
         # webdriver.find_element is not valid here because download page uses shadow DOM
         # assume currently we are viewing the last tab
-
-        downloadManagerSelector = "document.querySelector('downloads-manager')"
-        downloadFileSelector = "%s.shadowRoot.querySelector('#downloadsList downloads-item')" % (downloadManagerSelector)
 
         # some assumption
         assert len(self._driver.window_handles) == 2 and self._curTabIndex == len(self._driver.window_handles) - 1
@@ -318,3 +330,8 @@ class ManpaSeleniumWebElement:
 
     def __getattr__(self, attr):
         return getattr(self._elem, attr)
+
+
+# we use javascript to select elements in download tab, webdriver.find_element is not valid here because download page uses shadow DOM
+downloadManagerSelector = "document.querySelector('downloads-manager')"
+downloadFileSelector = "%s.shadowRoot.querySelector('#downloadsList downloads-item')" % (downloadManagerSelector)
