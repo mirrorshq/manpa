@@ -229,9 +229,9 @@ class ManpaSeleniumWebDriver:
     def get_and_wait(self, url):
         self.open_page(url)
 
-    # deprecated, use click_for_new_page() instead
+    # deprecated, use click_for_page() instead
     def click_and_wait(self, elem):
-        self.click_for_new_page(elem)
+        self.click_for_page(elem)
 
     # deprecated, use click_and_retrieve_download_information() instead
     def retrieve_download_information_and_remove_download(self):
