@@ -131,8 +131,6 @@ class Manpa:
         return ManpaSeleniumWebDriver(self)
 
     def open_downloader(self):
-        if self._downloader is not None:
-            return self._downloader
-        else:
+        if self._downloader is None:
             self._downloader = ManpaDownloader()
-            return self._downloader
+        return self._downloader

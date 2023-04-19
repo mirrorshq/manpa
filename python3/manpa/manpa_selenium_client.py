@@ -148,15 +148,15 @@ class ManpaSeleniumWebDriver:
         ManpaUtil.waitRandomTime()
 
     def click_for_download_information(self, elem):
-        # return (url, filename)
-        # webdriver.find_element is not valid here because download page uses shadow DOM
-        # assume currently we are viewing the last tab
-
-        downloadManagerSelector = "document.querySelector('downloads-manager')"
-        downloadFileSelector = "%s.shadowRoot.querySelector('#downloadsList downloads-item')" % (downloadManagerSelector)
+        # precondition: we must be viewing the last tab
+        assert self._curTabIndex == len(self._driver.window_handles) - 1
 
         # click
         self._click(elem)
+
+        # we use javascript to select elements, webdriver.find_element is not valid here because download page uses shadow DOM
+        downloadManagerSelector = "document.querySelector('downloads-manager')"
+        downloadFileSelector = "%s.shadowRoot.querySelector('#downloadsList downloads-item')" % (downloadManagerSelector)
 
         # goto download tab, wait for download to start
         self._driver.switch_to.window(self._driver.window_handles[0])
