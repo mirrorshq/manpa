@@ -122,8 +122,13 @@ class ManpaSeleniumWebDriver:
 
     def click_for_page(self, elem):
         self._click(elem)
-        while self.__waitAndCheckIfReloadIsNeeded():
-            self._driver.refresh()
+        while True:
+            try:
+                self.__pageLoadPostProcess()
+                break
+            except InternalWebDriverResumableError:
+                ManpaUtil.waitRandomTime()
+                self._driver.refresh()
 
     def click_for_page_in_new_tab(self, elem):
         # precondition: we must be viewing the last tab
@@ -138,8 +143,14 @@ class ManpaSeleniumWebDriver:
         assert self._curTabIndex == len(self._driver.window_handles) - 2
         self._curTabIndex = len(self._driver.window_handles) - 1
 
-        while self.__waitAndCheckIfReloadIsNeeded():
-            self._driver.refresh()
+        # post process, reload page if neccessary
+        while True:
+            try:
+                self.__pageLoadPostProcess()
+                break
+            except InternalWebDriverResumableError:
+                ManpaUtil.waitRandomTime()
+                self._driver.refresh()
 
     def click_for_download_information(self, elem):
         # precondition: we must be viewing the last tab
@@ -263,9 +274,13 @@ class ManpaSeleniumWebDriver:
         return
 
     def _load_page_and_wait(self, url):
-        self._driver.get(url)
-        while self.__waitAndCheckIfReloadIsNeeded():
-            self._driver.get(url)
+        while True:
+            try:
+                self.__get(url)
+                self.__pageLoadPostProcess()
+                break
+            except InternalWebDriverResumableError:
+                ManpaUtil.waitRandomTime()
 
     def _click(self, elem):
         try:
@@ -277,35 +292,38 @@ class ManpaSeleniumWebDriver:
             self._parent._intercepted = True
             raise InterceptionDetectedException()
 
-    def __waitAndCheckIfReloadIsNeeded(self):
-        ret = False
-
+    def __get(self, url):
         try:
-            # wait for that the page is really loaded
-            while self._driver.execute_script("return document.readyState") != "complete":
-                time.sleep(1)
-
-            # reload if some kinds of errors happen
-            for divTag in self._driver.find_elements(by=By.XPATH, value=".//div[@class='error-code']"):
-                if divTag.text == "ERR_TIMED_OUT":
-                    raise selenium.common.exceptions.TimeoutException()     # strange, why selenium does not raise TimeoutException directly
-
-            # in fact you'll never be sure that the page is really loaded, so we do a extra wait
-            ManpaUtil.waitRandomTime()
-
+            self._driver.get(url)
         except selenium.common.exceptions.TimeoutException:
-            ret = True
+            raise InternalWebDriverResumableError()
         except selenium.common.exceptions.WebDriverException as e:
-            while True:
-                if len(self._parent._proxyList) > 0:
-                    if "net::ERR_PROXY_CONNECTION_FAILED" in e.msg:
-                        break                                               # unknown error: net::ERR_PROXY_CONNECTION_FAILED
-                    if "net::ERR_TUNNEL_CONNECTION_FAILED" in e.msg:
-                        break                                               # unknown error: net::ERR_TUNNEL_CONNECTION_FAILED
-                raise
-            ret = True
+            if len(self._parent._proxyList) > 0:
+                if "net::ERR_PROXY_CONNECTION_FAILED" in e.msg:
+                    raise InternalWebDriverResumableError()       # unknown error: net::ERR_PROXY_CONNECTION_FAILED
+                if "net::ERR_TUNNEL_CONNECTION_FAILED" in e.msg:
+                    raise InternalWebDriverResumableError()       # unknown error: net::ERR_TUNNEL_CONNECTION_FAILED
+            raise
 
-        return ret
+    def __pageLoadPostProcess(self):
+        # wait for that the page is really loaded
+        while self._driver.execute_script("return document.readyState") != "complete":
+            time.sleep(1)
+
+        # reload if some kinds of errors happen
+        tlist = self._driver.find_elements(by=By.XPATH, value=".//div[@class='error-code']")
+        if len(tlist) > 0:
+            assert len(tlist) == 1
+            if tlist[0].text == "ERR_TIMED_OUT":
+                raise InternalWebDriverResumableError()
+            if tlist[0].text == "ERR_PROXY_CONNECTION_FAILED" and len(self._parent._proxyList) > 0:
+                raise InternalWebDriverResumableError()
+            if tlist[0].text == "ERR_TUNNEL_CONNECTION_FAILED" and len(self._parent._proxyList) > 0:
+                raise InternalWebDriverResumableError()
+            raise InternalWebDriverOtherError()
+
+        # in fact you'll never be sure that the page is really loaded, so we do a extra wait
+        ManpaUtil.waitRandomTime()
 
     def __getattr__(self, attr):
         if attr in ["get", "switch_to", "window_handles"]:
@@ -334,6 +352,14 @@ class ManpaSeleniumWebElement:
 
     def __getattr__(self, attr):
         return getattr(self._elem, attr)
+
+
+class InternalWebDriverResumableError(Exception):
+    pass
+
+
+class InternalWebDriverOtherError(Exception):
+    pass
 
 
 # we use javascript to select elements in download tab, webdriver.find_element is not valid here because download page uses shadow DOM
