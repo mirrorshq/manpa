@@ -121,6 +121,7 @@ class ManpaSeleniumWebDriver:
         self._click(elem)
 
         # be sure that the page is really loaded
+        # FIXME: modify to waiting?
         assert self._driver.execute_script("return document.readyState") == "complete"
 
         # in fact you'll never be sure that the page is really loaded, so we do an extra wait
@@ -140,6 +141,7 @@ class ManpaSeleniumWebDriver:
         self._curTabIndex = len(self._driver.window_handles) - 1
 
         # be sure that the page is really loaded
+        # FIXME: modify to waiting?
         assert self._driver.execute_script("return document.readyState") == "complete"
 
         # in fact you'll never be sure that the page is really loaded, so we do an extra wait
