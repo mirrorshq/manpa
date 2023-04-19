@@ -102,7 +102,13 @@ class ManpaSeleniumWebDriver:
     def open_page(self, url):
         self._load_page_and_wait(url)
 
-    def click_for_new_page(self, elem):
+    def open_page_in_new_tab(self, url):
+        self._driver.execute_script("window.open()")
+        self._driver.switch_to.window(self._driver.window_handles[-1])
+        self._curTabIndex = len(self._driver.window_handles) - 1
+        self._load_page_and_wait(url)
+
+    def click_for_page(self, elem):
         self._click(elem)
 
         # be sure that the page is really loaded
@@ -111,7 +117,7 @@ class ManpaSeleniumWebDriver:
         # in fact you'll never be sure that the page is really loaded, so we do a extra wait
         ManpaUtil.waitRandomTime()
 
-    def click_for_new_page_in_new_tab(self, elem):
+    def click_for_page_in_new_tab(self, elem):
         assert self._curTabIndex == len(self._driver.window_handles) - 1
 
         oldCount = len(self._driver.window_handles)
@@ -157,12 +163,6 @@ class ManpaSeleniumWebDriver:
 
         # return result
         return (url, filename)
-
-    def open_page_in_new_tab(self, url):
-        self._driver.execute_script("window.open()")
-        self._driver.switch_to.window(self._driver.window_handles[-1])
-        self._curTabIndex = len(self._driver.window_handles) - 1
-        self._load_page_and_wait(url)
 
     def close_current_tab(self):
         assert len(self._driver.window_handles) > 2
