@@ -103,9 +103,18 @@ class ManpaSeleniumWebDriver:
         self._load_page_and_wait(url)
 
     def open_page_in_new_tab(self, url):
+        # precondition: we must be viewing the last tab
+        assert self._curTabIndex == len(self._driver.window_handles) - 1
+
+        # open new tab
         self._driver.execute_script("window.open()")
+        assert self._curTabIndex = len(self._driver.window_handles) - 2
+
+        # switch to new tab
         self._driver.switch_to.window(self._driver.window_handles[-1])
         self._curTabIndex = len(self._driver.window_handles) - 1
+
+        # load page
         self._load_page_and_wait(url)
 
     def click_for_page(self, elem):
