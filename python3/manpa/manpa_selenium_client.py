@@ -174,7 +174,7 @@ class ManpaSeleniumWebDriver:
 
                 time.sleep(1)
 
-            # get information
+            # get information, before the download completes
             url = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').href" % (downloadFileSelector))
             filename = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').text" % (downloadFileSelector))
 
