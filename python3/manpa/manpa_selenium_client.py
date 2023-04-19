@@ -189,7 +189,7 @@ class ManpaSeleniumWebDriver:
                 assert self._curTabIndex == len(self._driver.window_handles) - 2
                 self._driver.switch_to.window(self._driver.window_handles[-1])
                 self._driver.close()
-                # we don't switch back to download tab here, because finally we must switch to the tab we are from
+                # we don't switch back to download tab here, because we will switch to the tab we are from finally
 
             # switch to the tab we are from
             assert len(self._driver.window_handles) == 2
