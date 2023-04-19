@@ -103,7 +103,13 @@ class ManpaSeleniumWebDriver:
             self._parent = None
 
     def open_page(self, url):
-        self._load_page_and_wait(url)
+        while True:
+            try:
+                self.__get(url)
+                self.__pageLoadPostProcess()
+                break
+            except InternalWebDriverRecoverableError:
+                ManpaUtil.waitRandomTime()
 
     def open_page_in_new_tab(self, url):
         # precondition: we must be viewing the last tab
@@ -118,7 +124,13 @@ class ManpaSeleniumWebDriver:
         self._curTabIndex = len(self._driver.window_handles) - 1
 
         # load page
-        self._load_page_and_wait(url)
+        while True:
+            try:
+                self.__get(url)
+                self.__pageLoadPostProcess()
+                break
+            except InternalWebDriverRecoverableError:
+                ManpaUtil.waitRandomTime()
 
     def click_for_page(self, elem):
         self._click(elem)
@@ -272,15 +284,6 @@ class ManpaSeleniumWebDriver:
     def mark_error_elements(self, elements, message=None):
         # FIXME
         return
-
-    def _load_page_and_wait(self, url):
-        while True:
-            try:
-                self.__get(url)
-                self.__pageLoadPostProcess()
-                break
-            except InternalWebDriverRecoverableError:
-                ManpaUtil.waitRandomTime()
 
     def _click(self, elem):
         try:
