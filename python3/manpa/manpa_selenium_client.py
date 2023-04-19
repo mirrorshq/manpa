@@ -99,7 +99,7 @@ class ManpaSeleniumWebDriver:
             self._parent._seleniumClientList.remove(self)
             self._parent = None
 
-    def get(self, url):
+    def open_page(self, url):
         self._load_page_and_wait(url)
 
     def click_for_new_page(self, elem):
@@ -158,7 +158,7 @@ class ManpaSeleniumWebDriver:
         # return result
         return (url, filename)
 
-    def open_and_switch_to_new_tab(self, url):
+    def open_page_in_new_tab(self, url):
         self._driver.execute_script("window.open()")
         self._driver.switch_to.window(self._driver.window_handles[-1])
         self._curTabIndex = len(self._driver.window_handles) - 1
@@ -176,9 +176,9 @@ class ManpaSeleniumWebDriver:
     def current_tab_index(self):
         return self._curTabIndex - 1
 
-    # deprecated, use get() instead
+    # deprecated, use open_page() instead
     def get_and_wait(self, url):
-        self.get(url)
+        self.open_page(url)
 
     # deprecated, use click_for_new_page() instead
     def click_and_wait(self, elem):
