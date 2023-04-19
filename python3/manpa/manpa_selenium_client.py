@@ -27,6 +27,7 @@
 import time
 import selenium
 import selenium.webdriver
+from selenium.webdriver.common.by import By
 from .manpa_util import ManpaUtil, SeleniumUtil
 from .manpa_exception import InterceptionDetectedException
 
@@ -110,7 +111,7 @@ class ManpaSeleniumWebDriver:
 
         # open new tab
         self._driver.execute_script("window.open()")
-        assert self._curTabIndex = len(self._driver.window_handles) - 2     # ensure the new tab is really opened
+        assert self._curTabIndex == len(self._driver.window_handles) - 2     # ensure the new tab is really opened
 
         # switch to new tab
         self._driver.switch_to.window(self._driver.window_handles[-1])
@@ -121,13 +122,8 @@ class ManpaSeleniumWebDriver:
 
     def click_for_page(self, elem):
         self._click(elem)
-
-        # be sure that the page is really loaded
-        # FIXME: modify to waiting?
-        assert self._driver.execute_script("return document.readyState") == "complete"
-
-        # in fact you'll never be sure that the page is really loaded, so we do an extra wait
-        ManpaUtil.waitRandomTime()
+        while self.__waitAndCheckIfReloadIsNeeded():
+            self._driver.refresh()
 
     def click_for_page_in_new_tab(self, elem):
         # precondition: we must be viewing the last tab
@@ -138,16 +134,12 @@ class ManpaSeleniumWebDriver:
 
         # after click, it may need some time for the new tab to be opened (for example the <a> tag is backed by javascript)
         while self._curTabIndex == len(self._driver.window_handles) - 1:
-           time.sleep(1)
+            time.sleep(1)
         assert self._curTabIndex == len(self._driver.window_handles) - 2
         self._curTabIndex = len(self._driver.window_handles) - 1
 
-        # be sure that the page is really loaded
-        # FIXME: modify to waiting?
-        assert self._driver.execute_script("return document.readyState") == "complete"
-
-        # in fact you'll never be sure that the page is really loaded, so we do an extra wait
-        ManpaUtil.waitRandomTime()
+        while self.__waitAndCheckIfReloadIsNeeded():
+            self._driver.refresh()
 
     def click_for_download_information(self, elem):
         # precondition: we must be viewing the last tab
@@ -163,14 +155,14 @@ class ManpaSeleniumWebDriver:
                 self._driver.switch_to.window(self._driver.window_handles[0])
                 if self._driver.execute_script("return %s" % (downloadFileSelector)) is not None:
                     break
-                
+
                 # some <a> tag opens a new tab for downloading, it should auto close after the download starts
                 # but sometimes the download fails, refreshing it can solve the problem
-                if self._curTabIndex < len(self._driver.window_handles) - 1
+                if self._curTabIndex < len(self._driver.window_handles) - 1:
                     assert self._curTabIndex == len(self._driver.window_handles) - 2
                     self._driver.switch_to.window(self._driver.window_handles[-1])
                     if self._driver.execute_script("return document.readyState") == "complete":
-                        driver.navigate().refresh();
+                        self._driver.refresh()
 
                 time.sleep(1)
 
@@ -185,7 +177,7 @@ class ManpaSeleniumWebDriver:
             time.sleep(1)
 
             # close the not-auto-closed tab opened by some <a> tags, maybe due to download fail, maybe due to other reasons
-            if self._curTabIndex < len(self._driver.window_handles) - 1
+            if self._curTabIndex < len(self._driver.window_handles) - 1:
                 assert self._curTabIndex == len(self._driver.window_handles) - 2
                 self._driver.switch_to.window(self._driver.window_handles[-1])
                 self._driver.close()
@@ -271,27 +263,9 @@ class ManpaSeleniumWebDriver:
         return
 
     def _load_page_and_wait(self, url):
-        while True:
-            try:
-                self._driver.get(url)
-                break
-            except selenium.common.exceptions.TimeoutException:
-                pass
-            except selenium.common.exceptions.WebDriverException as e:
-                while True:
-                    if len(self._parent._proxyList) > 0:
-                        if "net::ERR_PROXY_CONNECTION_FAILED" in e.msg:
-                            break                                           # unknown error: net::ERR_PROXY_CONNECTION_FAILED
-                        if "net::ERR_TUNNEL_CONNECTION_FAILED" in e.msg:
-                            break                                           # unknown error: net::ERR_TUNNEL_CONNECTION_FAILED
-                    raise
-            ManpaUtil.waitRandomTime()
-
-        # be sure that the page is really loaded
-        assert self._driver.execute_script("return document.readyState") == "complete"
-
-        # in fact you'll never be sure that the page is really loaded, so we do a extra wait
-        ManpaUtil.waitRandomTime()
+        self._driver.get(url)
+        while self.__waitAndCheckIfReloadIsNeeded():
+            self._driver.get(url)
 
     def _click(self, elem):
         try:
@@ -302,6 +276,36 @@ class ManpaSeleniumWebDriver:
         except selenium.common.exceptions.ElementClickInterceptedException:
             self._parent._intercepted = True
             raise InterceptionDetectedException()
+
+    def __waitAndCheckIfReloadIsNeeded(self):
+        ret = False
+
+        try:
+            # wait for that the page is really loaded
+            while self._driver.execute_script("return document.readyState") != "complete":
+                time.sleep(1)
+
+            # reload if some kinds of errors happen
+            for divTag in self._driver.find_elements(by=By.XPATH, value=".//div[@class='error-code']"):
+                if divTag.text == "ERR_TIMED_OUT":
+                    raise selenium.common.exceptions.TimeoutException()     # strange, why selenium does not raise TimeoutException directly
+
+            # in fact you'll never be sure that the page is really loaded, so we do a extra wait
+            ManpaUtil.waitRandomTime()
+
+        except selenium.common.exceptions.TimeoutException:
+            ret = True
+        except selenium.common.exceptions.WebDriverException as e:
+            while True:
+                if len(self._parent._proxyList) > 0:
+                    if "net::ERR_PROXY_CONNECTION_FAILED" in e.msg:
+                        break                                               # unknown error: net::ERR_PROXY_CONNECTION_FAILED
+                    if "net::ERR_TUNNEL_CONNECTION_FAILED" in e.msg:
+                        break                                               # unknown error: net::ERR_TUNNEL_CONNECTION_FAILED
+                raise
+            ret = True
+
+        return ret
 
     def __getattr__(self, attr):
         if attr in ["get", "switch_to", "window_handles"]:
