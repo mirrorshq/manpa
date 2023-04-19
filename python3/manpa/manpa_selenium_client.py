@@ -99,11 +99,16 @@ class ManpaSeleniumWebDriver:
             self._parent._seleniumClientList.remove(self)
             self._parent = None
 
-    def get_and_wait(self, url):
+    def get(self, url):
         self._load_page_and_wait(url)
 
     def click_for_new_page(self, elem):
         self._click(elem)
+
+        # be sure that the page is really loaded
+        assert self._driver.execute_script("return document.readyState") == "complete"
+
+        # in fact you'll never be sure that the page is really loaded, so we do a extra wait
         ManpaUtil.waitRandomTime()
 
     def click_for_new_page_in_new_tab(self, elem):
@@ -170,6 +175,10 @@ class ManpaSeleniumWebDriver:
     @property
     def current_tab_index(self):
         return self._curTabIndex - 1
+
+    # deprecated, use get() instead
+    def get_and_wait(self, url):
+        self.get(url)
 
     # deprecated, use click_for_new_page() instead
     def click_and_wait(self, elem):
