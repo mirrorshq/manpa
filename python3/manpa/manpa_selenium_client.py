@@ -133,7 +133,7 @@ class ManpaSeleniumWebDriver:
         # for this link, after click browser will: 1. auto open a new tab; 2. switch to it; 3. load the new page
         self._click(elem)
 
-        # after click, maybe it need sometime for the new tab to be opened (for example a tag is backed by javascript)
+        # after click, maybe it need some time for the new tab to be opened (for example a tag is backed by javascript)
         while self._curTabIndex == len(self._driver.window_handles) - 1:
            time.sleep(1)
         assert self._curTabIndex == len(self._driver.window_handles) - 2
