@@ -77,11 +77,14 @@ class ManpaSeleniumWebDriver:
             options.add_experimental_option("prefs", prefs)
             self._driver = selenium.webdriver.Chrome(options=options)
 
-            # create download tab
+            # open download tab
+            # FIMXE: should assert that there's no download item
             self._driver.get("chrome://downloads/")
-            self._driver.execute_script("window.open()")
             while self._driver.execute_script("return %s" % (downloadManagerSelector)) is None:
                 time.sleep(1)
+
+            # open main tab
+            self._driver.execute_script("window.open()")
             self._driver.switch_to.window(self._driver.window_handles[-1])
 
             # init self._curTabIndex
@@ -188,7 +191,8 @@ class ManpaSeleniumWebDriver:
 
                 time.sleep(1)
 
-            # get information from download tab BEFORE the download completes
+            # get information from download tab before the download completes
+            # FIMXE: should assert that there's only one download item
             self._driver.switch_to.window(self._driver.window_handles[0])
             url = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').href" % (downloadFileSelector))
             filename = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').text" % (downloadFileSelector))
