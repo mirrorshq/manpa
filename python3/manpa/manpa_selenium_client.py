@@ -208,7 +208,7 @@ class ManpaSeleniumWebDriver:
 
             # or, get the already downloaded file
             if self._driver.execute_script("return %s.shadowRoot.querySelector('a[id=\"show\"]')" % (downloadFileSelector)) is not None:
-                fullfn = os.path.join(self._parent._downloadDir, filename)
+                fullfn = os.path.join(self._parent._tmpDownloadDir, filename)
                 assert os.path.exists(fullfn)                               # file is really downloaded
                 assert len(os.listdir(self._parent._tmpDownloadDir)) == 1   # download directory has only one file
                 ret = (False, fullfn)
