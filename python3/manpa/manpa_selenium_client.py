@@ -66,7 +66,7 @@ class ManpaSeleniumWebDriver:
             if True:
                 # enable download capabilities
                 prefs.update({
-                    "download.default_directory": self._parent._tmpDir,
+                    "download.default_directory": self._parent._tmpDownloadDir,
                     "download.prompt_for_download": False,
                     "download.directory_upgrade": True,
                     "safebrowsing.enabled": False,
@@ -165,8 +165,8 @@ class ManpaSeleniumWebDriver:
                 self._driver.refresh()
 
     def click_for_download_information(self, elem):
-        # precondition: we must be viewing the last tab
-        assert self._curTabIndex == len(self._driver.window_handles) - 1
+        assert self._curTabIndex == len(self._driver.window_handles) - 1        # FIXME: we must be viewing the last tab
+        assert len(os.listdir(self._parent._tmpDownloadDir)) == 0
 
         # click
         self._click(elem)
@@ -174,22 +174,22 @@ class ManpaSeleniumWebDriver:
         while True:
             # wait for download to start
             while True:
-                # wait in download tab
-                self._driver.switch_to.window(self._driver.window_handles[0])
-                if self._driver.execute_script("return %s" % (downloadFileSelector)) is not None:
+                # wait file appears in download dir
+                while os.listdir(self._parent._tmpDownloadDir) > 0:
                     break
 
                 # some <a> tag opens a new tab for downloading, it should auto close after the download starts
                 # but sometimes the download fails, refreshing it can solve the problem
                 if self._curTabIndex < len(self._driver.window_handles) - 1:
                     assert self._curTabIndex == len(self._driver.window_handles) - 2
-                    self._driver.switch_to.window(self._driver.window_handles[-1])
+                    # browser auto switch to this new tab, so here we don't do switching
                     if self._driver.execute_script("return document.readyState") == "complete":
                         self._driver.refresh()
 
                 time.sleep(1)
 
-            # get information BEFORE the download completes
+            # get information from download tab BEFORE the download completes
+            self._driver.switch_to.window(self._driver.window_handles[0])
             url = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').href" % (downloadFileSelector))
             filename = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').text" % (downloadFileSelector))
 
@@ -198,6 +198,9 @@ class ManpaSeleniumWebDriver:
             time.sleep(1)
             self._driver.execute_script("%s.shadowRoot.querySelector('cr-icon-button[id=\"remove\"]').click()" % (downloadFileSelector))
             time.sleep(1)
+
+            # ensure download directory is empty
+            assert len(os.listdir(self._parent._tmpDownloadDir)) == 0
 
             # close the not-auto-closed tab opened by some <a> tags, maybe due to download fail, maybe due to other reasons
             if self._curTabIndex < len(self._driver.window_handles) - 1:

@@ -77,6 +77,8 @@ class Manpa:
             self._tmpDir = tempfile.mkdtemp()
             self._bAutoRemoveTmpDir = True
 
+        self._tmpDownloadDir = self._tmpDir     # FIXME: do we need sub direcories?
+
         self._videoLogFile = videoLogFile
         self._isDebug = isDebug
 
