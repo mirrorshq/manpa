@@ -168,7 +168,7 @@ class ManpaSeleniumWebDriver:
 
     def click_for_download_information_or_downloaded_file(self, elem):
         assert self._curTabIndex == len(self._driver.window_handles) - 1        # we must be viewing the last tab
-        assert len(os.listdir(self._parent._tmpDownloadDir)) == 0
+        assert len(os.listdir(self._parent._tmpDownloadDir)) == 0               # download directory is empty
 
         ret = None
 
@@ -191,26 +191,27 @@ class ManpaSeleniumWebDriver:
 
             time.sleep(1)
 
-        # get information from download tab before the download completes
+        # get information from download tab
         # FIMXE: should assert that there's only one download item
         self._driver.switch_to.window(self._driver.window_handles[0])
-        if True:
-            url = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').href" % (downloadFileSelector))
-            filename = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').text" % (downloadFileSelector))
-            ret = (True, url, filename)
-
-        # cancel download, delete download item
-        # or get downloaded file
+        url = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').href" % (downloadFileSelector))
+        filename = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').text" % (downloadFileSelector))
         while True:
+            # cancel download, delete download item
             cancelLink = self._driver.execute_script("return %s.shadowRoot.querySelector('cr-button[focus-type=\"cancel\"]')" % (downloadFileSelector))
             if cancelLink is not None:
                 cancelLink.click()
                 time.sleep(1)
-                assert len(os.listdir(self._parent._tmpDownloadDir)) == 0   # ensure download directory is empty
+                assert len(os.listdir(self._parent._tmpDownloadDir)) == 0   # download directory is empty
+                ret = (True, url, filename)
                 break
 
+            # or, get the already downloaded file
             if self._driver.execute_script("return %s.shadowRoot.querySelector('a[id=\"show\"]')" % (downloadFileSelector)) is not None:
-                ret = (False, os.path.join(self._parent._downloadDir, filename))
+                fullfn = os.path.join(self._parent._downloadDir, filename)
+                assert os.path.exists(fullfn)                               # file is really downloaded
+                assert len(os.listdir(self._parent._tmpDownloadDir)) == 1   # download directory has only one file
+                ret = (False, fullfn)
                 break
 
             assert False
