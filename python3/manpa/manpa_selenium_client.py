@@ -170,6 +170,8 @@ class ManpaSeleniumWebDriver:
         assert self._curTabIndex == len(self._driver.window_handles) - 1        # we must be viewing the last tab
         assert len(os.listdir(self._parent._tmpDownloadDir)) == 0
 
+        ret = None
+
         # click
         self._click(elem)
 
@@ -192,21 +194,30 @@ class ManpaSeleniumWebDriver:
         # get information from download tab before the download completes
         # FIMXE: should assert that there's only one download item
         self._driver.switch_to.window(self._driver.window_handles[0])
-        url = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').href" % (downloadFileSelector))
-        filename = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').text" % (downloadFileSelector))
+        if True:
+            url = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').href" % (downloadFileSelector))
+            filename = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').text" % (downloadFileSelector))
+            ret = (True, url, filename)
 
         # cancel download, delete download item
-        try:
-            self._driver.execute_script("%s.shadowRoot.querySelector('cr-button[focus-type=\"cancel\"]').click()" % (downloadFileSelector))
-            time.sleep(1)
-            self._driver.execute_script("%s.shadowRoot.querySelector('cr-icon-button[id=\"remove\"]').click()" % (downloadFileSelector))
-            time.sleep(1)
-        except selenium.common.exceptions.JavascriptException:
-            time.sleep(1000)        # FIXME, for testing
-            raise
+        # or get downloaded file
+        while True:
+            cancelLink = self._driver.execute_script("return %s.shadowRoot.querySelector('cr-button[focus-type=\"cancel\"]')" % (downloadFileSelector))
+            if cancelLink is not None:
+                cancelLink.click()
+                time.sleep(1)
+                assert len(os.listdir(self._parent._tmpDownloadDir)) == 0   # ensure download directory is empty
+                break
 
-        # ensure download directory is empty
-        assert len(os.listdir(self._parent._tmpDownloadDir)) == 0
+            if self._driver.execute_script("return %s.shadowRoot.querySelector('a[id=\"show\"]')" % (downloadFileSelector)) is not None:
+                ret = (False, os.path.join(self._parent._downloadDir, filename))
+                break
+
+            assert False
+
+        # remove download item
+        self._driver.execute_script("%s.shadowRoot.querySelector('cr-icon-button[id=\"remove\"]').click()" % (downloadFileSelector))
+        time.sleep(1)
 
         # close the not-auto-closed tab opened by some <a> tags, maybe due to download fail, maybe due to other reasons
         if self._curTabIndex < len(self._driver.window_handles) - 1:
@@ -220,7 +231,10 @@ class ManpaSeleniumWebDriver:
         self._driver.switch_to.window(self._driver.window_handles[-1])
 
         # return result
-        return (url, filename)
+        return ret
+
+    def click_for_downloaded_file(self, elem):
+        assert False
 
     def close_current_tab(self):
         assert len(self._driver.window_handles) > 2
