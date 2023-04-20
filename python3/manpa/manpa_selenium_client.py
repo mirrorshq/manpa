@@ -115,8 +115,7 @@ class ManpaSeleniumWebDriver:
                 ManpaUtil.waitRandomTime()
 
     def open_page_in_new_tab(self, url):
-        # precondition: we must be viewing the last tab
-        assert self._curTabIndex == len(self._driver.window_handles) - 1
+        assert self._curTabIndex == len(self._driver.window_handles) - 1    # we must be viewing the last tab
 
         # open new tab
         self._driver.execute_script("window.open()")
@@ -146,8 +145,7 @@ class ManpaSeleniumWebDriver:
                 self._driver.refresh()
 
     def click_for_page_in_new_tab(self, elem):
-        # precondition: we must be viewing the last tab
-        assert self._curTabIndex == len(self._driver.window_handles) - 1
+        assert self._curTabIndex == len(self._driver.window_handles) - 1        # we must be viewing the last tab
 
         # for this link, after click browser will: 1. auto open a new tab; 2. switch to it; 3. load the new page
         self._click(elem)
@@ -168,7 +166,7 @@ class ManpaSeleniumWebDriver:
                 self._driver.refresh()
 
     def click_for_download_information(self, elem):
-        assert self._curTabIndex == len(self._driver.window_handles) - 1        # FIXME: we must be viewing the last tab
+        assert self._curTabIndex == len(self._driver.window_handles) - 1        # we must be viewing the last tab
         assert len(os.listdir(self._parent._tmpDownloadDir)) == 0
 
         # click
@@ -222,7 +220,7 @@ class ManpaSeleniumWebDriver:
 
     def close_current_tab(self):
         assert len(self._driver.window_handles) > 2
-        assert self._curTabIndex == len(self._driver.window_handles) - 1
+        assert self._curTabIndex == len(self._driver.window_handles) - 1        # we must be viewing the last tab
 
         self._driver.close()
         self._driver.switch_to.window(self._driver.window_handles[-1])
