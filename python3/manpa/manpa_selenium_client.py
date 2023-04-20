@@ -177,7 +177,7 @@ class ManpaSeleniumWebDriver:
             # wait for download to start
             while True:
                 # wait file appears in download dir
-                while len(os.listdir(self._parent._tmpDownloadDir)) > 0:
+                if len(os.listdir(self._parent._tmpDownloadDir)) > 0:
                     break
 
                 # some <a> tag opens a new tab for downloading, it should auto close after the download starts
