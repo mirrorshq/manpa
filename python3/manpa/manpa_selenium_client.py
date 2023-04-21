@@ -329,6 +329,8 @@ class ManpaSeleniumWebDriver:
         except selenium.common.exceptions.TimeoutException:
             raise InternalWebDriverRecoverableError()
         except selenium.common.exceptions.WebDriverException as e:
+            if "net::ERR_CONNECTION_CLOSED" in e.msg:
+                raise InternalWebDriverRecoverableError()           # unknown error: net::ERR_CONNECTION_CLOSED
             if len(self._parent._proxyList) > 0:
                 if "net::ERR_PROXY_CONNECTION_FAILED" in e.msg:
                     raise InternalWebDriverRecoverableError()       # unknown error: net::ERR_PROXY_CONNECTION_FAILED
@@ -346,6 +348,8 @@ class ManpaSeleniumWebDriver:
         if len(tlist) > 0:
             assert len(tlist) == 1
             if tlist[0].text == "ERR_TIMED_OUT":
+                raise InternalWebDriverRecoverableError()
+            elif tlist[0].text == "ERR_CONNECTION_CLOSED":
                 raise InternalWebDriverRecoverableError()
             elif tlist[0].text == "ERR_PROXY_CONNECTION_FAILED" and len(self._parent._proxyList) > 0:
                 raise InternalWebDriverRecoverableError()
