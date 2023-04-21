@@ -185,14 +185,14 @@ class ManpaSeleniumWebDriver:
             # but if the new tab keeps being in "complete" state and not auto-closed for 1 seconds, it means download fails, we need to refresh it
             if self._curTabIndex < len(self._driver.window_handles) - 1:
                 assert self._curTabIndex == len(self._driver.window_handles) - 2
-                print("got 1")
                 # browser auto switch to this new tab, so here we don't do switching
                 if self._driver.execute_script("return document.readyState") == "complete":
+                    print("got 1", self._driver.current_url)
                     time.sleep(3)
                     if self._curTabIndex < len(self._driver.window_handles) - 1:
                         assert self._curTabIndex == len(self._driver.window_handles) - 2
                         assert self._driver.execute_script("return document.readyState") == "complete"
-                        print("got 2")
+                        print("got 2", self._driver.current_url)
                         self._driver.refresh()
                         print("refreshed")
 
