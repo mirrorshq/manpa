@@ -341,12 +341,9 @@ class ManpaSeleniumWebDriver:
                 fullfn = os.path.join(self._parent._tmpDownloadDir, filename)
                 downloadTmpFullfn = fullfn + ".crdownload"
 
-                # the renaming may not finish when the download item changes to complete state, it may take much time
-                i = 0
+                # renaming may not finish when the download item changes to complete state, it may take much time
                 while os.path.exists(downloadTmpFullfn):
-                    print(i)
                     time.sleep(1)
-                    i += 1
                 assert os.path.exists(fullfn)
                 assert len(os.listdir(self._parent._tmpDownloadDir)) == 1
 

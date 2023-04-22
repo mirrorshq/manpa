@@ -109,8 +109,8 @@ class Manpa:
             self._xvfb = None
         self._isDebug = None
         self._videoLogFile = None
-        # if self._bAutoRemoveTmpDir:
-        #     shutil.rmtree(self._tmpDir)
+        if self._bAutoRemoveTmpDir:
+            shutil.rmtree(self._tmpDir)
         self._bAutoRemoveTmpDir = None
         self._tmpDir = None
         self._colordepth = None
