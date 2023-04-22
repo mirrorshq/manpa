@@ -168,11 +168,11 @@ class ManpaSeleniumWebDriver:
 
     def click_for_download_information_or_downloaded_file(self, elem):
         self._click(elem)
-        return self.__waitForDownloadUrlOrFile(True)
+        return self.__waitForDownloadUrlOrFile(bAcceptUrl=True)
 
     def click_for_downloaded_file(self, elem):
         self._click(elem)
-        ret = self.__waitForDownloadUrlOrFile(False)
+        ret = self.__waitForDownloadUrlOrFile(bAcceptUrl=False)
         assert not ret[0]
         return ret[1]       # return fullfn of downloaded file
 
@@ -294,7 +294,7 @@ class ManpaSeleniumWebDriver:
         # in fact you'll never be sure that the page is really loaded, so we do an extra wait
         ManpaUtil.waitRandomTime()
 
-    def __waitForDownloadUrlOrFile(self, bPreferUrl):
+    def __waitForDownloadUrlOrFile(self, bAcceptUrl):
         assert self._curTabIndex == len(self._driver.window_handles) - 1        # we must be viewing the last tab
         assert len(os.listdir(self._parent._tmpDownloadDir)) == 0               # download directory is empty
 
@@ -326,7 +326,7 @@ class ManpaSeleniumWebDriver:
         url = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').href" % (downloadFileSelector))
         filename = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').text" % (downloadFileSelector))
         while True:
-            if bPreferUrl:
+            if bAcceptUrl:
                 # cancel download, delete download item
                 cancelLink = self._driver.execute_script("return %s.shadowRoot.querySelector('cr-button[focus-type=\"cancel\"]')" % (downloadFileSelector))
                 if cancelLink is not None:
