@@ -347,6 +347,7 @@ class ManpaSeleniumWebDriver:
                     if os.path.exists(fullfn):
                         break
                     time.sleep(1)
+                    print(i, fullfn)
                 assert os.path.exists(fullfn)
                 assert len(os.listdir(self._parent._tmpDownloadDir)) == 1
 
