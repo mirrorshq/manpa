@@ -344,7 +344,7 @@ class ManpaSeleniumWebDriver:
                 ret = (False, fullfn)
                 break
 
-            assert False
+            time.sleep(1)
 
         # remove download item
         self._driver.execute_script("%s.shadowRoot.querySelector('cr-icon-button[id=\"remove\"]').click()" % (downloadFileSelector))
