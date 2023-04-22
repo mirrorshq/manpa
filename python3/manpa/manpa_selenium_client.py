@@ -167,82 +167,14 @@ class ManpaSeleniumWebDriver:
                 self._driver.refresh()
 
     def click_for_download_information_or_downloaded_file(self, elem):
-        assert self._curTabIndex == len(self._driver.window_handles) - 1        # we must be viewing the last tab
-        assert len(os.listdir(self._parent._tmpDownloadDir)) == 0               # download directory is empty
-
-        ret = None
-
-        # click
         self._click(elem)
-
-        # wait for download to start
-        while True:
-            # wait file appears in download dir
-            if len(os.listdir(self._parent._tmpDownloadDir)) > 0:
-                break
-
-            # some <a> tag opens a new tab for downloading, it should auto close after the download starts
-            # but if the new tab keeps being in "complete" state and not auto-closed for 1 seconds, it means download fails, we need to refresh it
-            if self._curTabIndex < len(self._driver.window_handles) - 1:
-                assert self._curTabIndex == len(self._driver.window_handles) - 2
-                self._driver.switch_to.window(self._driver.window_handles[-1])                  # browser's auto-switching-to-new-tab is not synced to selenium, so we need to switch manually
-                if self._driver.execute_script("return document.readyState") == "complete":     # FIXME: there's a little chance that the new tab is auto-closed here, what to do?
-                    print("got 1", self._driver.current_url)
-                    time.sleep(1)
-                    if self._curTabIndex < len(self._driver.window_handles) - 1:
-                        assert self._curTabIndex == len(self._driver.window_handles) - 2
-                        assert self._driver.execute_script("return document.readyState") == "complete"
-                        print("got 2", self._driver.current_url)
-                        self._driver.refresh()
-                        print("refreshed")
-
-            time.sleep(1)
-
-        # get information from download tab
-        # FIMXE: should assert that there's only one download item
-        self._driver.switch_to.window(self._driver.window_handles[0])
-        url = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').href" % (downloadFileSelector))
-        filename = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').text" % (downloadFileSelector))
-        while True:
-            # cancel download, delete download item
-            cancelLink = self._driver.execute_script("return %s.shadowRoot.querySelector('cr-button[focus-type=\"cancel\"]')" % (downloadFileSelector))
-            if cancelLink is not None:
-                cancelLink.click()
-                time.sleep(1)
-                assert len(os.listdir(self._parent._tmpDownloadDir)) == 0   # download directory is empty
-                ret = (True, url, filename)
-                break
-
-            # or, get the already downloaded file
-            if self._driver.execute_script("return %s.shadowRoot.querySelector('a[id=\"show\"]')" % (downloadFileSelector)) is not None:
-                fullfn = os.path.join(self._parent._tmpDownloadDir, filename)
-                assert os.path.exists(fullfn)                               # file is really downloaded
-                assert len(os.listdir(self._parent._tmpDownloadDir)) == 1   # download directory has only one file
-                ret = (False, fullfn)
-                break
-
-            assert False
-
-        # remove download item
-        self._driver.execute_script("%s.shadowRoot.querySelector('cr-icon-button[id=\"remove\"]').click()" % (downloadFileSelector))
-        time.sleep(1)
-
-        # close the not-auto-closed tab opened by some <a> tags, maybe due to download fail, maybe due to other reasons
-        if self._curTabIndex < len(self._driver.window_handles) - 1:
-            assert self._curTabIndex == len(self._driver.window_handles) - 2
-            self._driver.switch_to.window(self._driver.window_handles[-1])
-            self._driver.close()
-            # we don't switch back to download tab here, because we will switch to the tab we are from finally
-
-        # switch to the tab we are from
-        assert len(self._driver.window_handles) == 2
-        self._driver.switch_to.window(self._driver.window_handles[-1])
-
-        # return result
-        return ret
+        return self.__waitForDownloadUrlOrFile(True)
 
     def click_for_downloaded_file(self, elem):
-        assert False
+        self._click(elem)
+        ret = self.__waitForDownloadUrlOrFile(False)
+        assert not ret[0]
+        return ret[1]       # return fullfn of downloaded file
 
     def close_current_tab(self):
         assert len(self._driver.window_handles) > 2
@@ -296,9 +228,6 @@ class ManpaSeleniumWebDriver:
 
         # return result
         return (url, filename)
-
-    def wait_download_complete_and_retrieve_downloaded_file(self):
-        assert False
 
     def mark_identified_element(self, element, message=None):
         # FIXME
@@ -360,10 +289,81 @@ class ManpaSeleniumWebDriver:
                 raise InternalWebDriverRecoverableError()
             else:
                 # unrecoverable
-                raise InternalWebDriverOtherError()
+                raise InternalWebDriverOtherError(tlist[0].text)
 
         # in fact you'll never be sure that the page is really loaded, so we do an extra wait
         ManpaUtil.waitRandomTime()
+
+    def __waitForDownloadUrlOrFile(self, bPreferUrl):
+        assert self._curTabIndex == len(self._driver.window_handles) - 1        # we must be viewing the last tab
+        assert len(os.listdir(self._parent._tmpDownloadDir)) == 0               # download directory is empty
+
+        ret = None
+
+        # wait for download to start
+        while True:
+            # wait file appears in download dir
+            if len(os.listdir(self._parent._tmpDownloadDir)) > 0:
+                break
+
+            # some <a> tag opens a new tab for downloading, it should auto close after the download starts
+            # but if the new tab keeps being in "complete" state and not auto-closed for 1 seconds, it means download fails, we need to refresh it
+            if self._curTabIndex < len(self._driver.window_handles) - 1:
+                assert self._curTabIndex == len(self._driver.window_handles) - 2
+                self._driver.switch_to.window(self._driver.window_handles[-1])                  # browser's auto-switching-to-new-tab is not synced to selenium, so we need to switch manually
+                if self._driver.execute_script("return document.readyState") == "complete":     # FIXME: there's a little chance that the new tab is auto-closed before this line, what to do?
+                    time.sleep(1)
+                    if self._curTabIndex < len(self._driver.window_handles) - 1:
+                        assert self._curTabIndex == len(self._driver.window_handles) - 2
+                        assert self._driver.execute_script("return document.readyState") == "complete"
+                        self._driver.refresh()
+
+            time.sleep(1)
+
+        # get information from download tab
+        # FIMXE: should assert that there's only one download item
+        self._driver.switch_to.window(self._driver.window_handles[0])
+        url = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').href" % (downloadFileSelector))
+        filename = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').text" % (downloadFileSelector))
+        while True:
+            if bPreferUrl:
+                # cancel download, delete download item
+                cancelLink = self._driver.execute_script("return %s.shadowRoot.querySelector('cr-button[focus-type=\"cancel\"]')" % (downloadFileSelector))
+                if cancelLink is not None:
+                    cancelLink.click()
+                    time.sleep(1)
+                    assert len(os.listdir(self._parent._tmpDownloadDir)) == 0   # download directory is empty
+                    ret = (True, url, filename)
+                    break
+
+            # or, get the already downloaded file
+            if self._driver.execute_script("return %s.shadowRoot.querySelector('a[id=\"show\"]')" % (downloadFileSelector)) is not None:
+                fullfn = os.path.join(self._parent._tmpDownloadDir, filename)
+                assert os.path.exists(fullfn)                               # file is really downloaded
+                assert len(os.listdir(self._parent._tmpDownloadDir)) == 1   # download directory has only one file
+                ret = (False, fullfn)
+                break
+
+            assert False
+
+        # remove download item
+        self._driver.execute_script("%s.shadowRoot.querySelector('cr-icon-button[id=\"remove\"]').click()" % (downloadFileSelector))
+        time.sleep(1)
+
+        # close the not-auto-closed tab opened by some <a> tags, maybe due to download fail, maybe due to other reasons
+        if self._curTabIndex < len(self._driver.window_handles) - 1:
+            assert self._curTabIndex == len(self._driver.window_handles) - 2
+            self._driver.switch_to.window(self._driver.window_handles[-1])
+            self._driver.close()
+            # we don't switch back to download tab here, because we will switch to the tab we are from finally
+
+        # switch to the tab we are from
+        assert len(self._driver.window_handles) == 2
+        self._driver.switch_to.window(self._driver.window_handles[-1])
+
+        # return result
+        return ret
+
 
     def __getattr__(self, attr):
         if attr in ["get", "switch_to", "window_handles"]:
