@@ -340,7 +340,9 @@ class ManpaSeleniumWebDriver:
             if self._driver.execute_script("return %s.shadowRoot.querySelector('a[id=\"show\"]')" % (downloadFileSelector)) is not None:
                 fullfn = os.path.join(self._parent._tmpDownloadDir, filename)
 
-                # sometimes the browser not finished renaming but the page has changed to complete state
+                print(filename)
+                print(fullfn)
+                # sometimes the renaming is not finished when the page changes to complete state, but whatever it should be done in 5 seconds
                 for i in range(0, 5):
                     if os.path.exists(fullfn):
                         break
