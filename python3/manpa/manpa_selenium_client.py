@@ -339,8 +339,15 @@ class ManpaSeleniumWebDriver:
             # or, get the already downloaded file
             if self._driver.execute_script("return %s.shadowRoot.querySelector('a[id=\"show\"]')" % (downloadFileSelector)) is not None:
                 fullfn = os.path.join(self._parent._tmpDownloadDir, filename)
-                assert os.path.exists(fullfn)                               # file is really downloaded
-                assert len(os.listdir(self._parent._tmpDownloadDir)) == 1   # download directory has only one file
+
+                # sometimes the browser not finished renaming but the page has changed to complete state
+                for i in range(0, 5):
+                    if os.path.exists(fullfn):
+                        break
+                    time.sleep(1)
+                assert os.path.exists(fullfn)
+                assert len(os.listdir(self._parent._tmpDownloadDir)) == 1
+
                 ret = (False, fullfn)
                 break
 
@@ -363,7 +370,6 @@ class ManpaSeleniumWebDriver:
 
         # return result
         return ret
-
 
     def __getattr__(self, attr):
         if attr in ["get", "switch_to", "window_handles"]:
