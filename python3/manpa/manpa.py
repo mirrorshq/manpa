@@ -35,7 +35,6 @@ import shutil
 import tempfile
 import xvfbwrapper
 from .manpa_util import ManpaUtil
-from .manpa_downloader import ManpaDownloader
 from .manpa_selenium_client import ManpaSeleniumWebDriver
 
 
@@ -92,12 +91,10 @@ class Manpa:
 
         self._httpClientList = []           # can be modified by client object
         self._seleniumClientList = []       # can be modified by client object
-        self._downloader = None             # can be modified by client object
         self._intercepted = False           # can be modified by client object
 
     def dispose(self):
         self._intercepted = None
-        self._downloader = None
         self._seleniumClientList = None
         self._httpClientList = None
         if self._videoRecordProc is not None:
@@ -131,8 +128,3 @@ class Manpa:
 
     def open_selenium_client(self):
         return ManpaSeleniumWebDriver(self)
-
-    def open_downloader(self):
-        if self._downloader is None:
-            self._downloader = ManpaDownloader()
-        return self._downloader
