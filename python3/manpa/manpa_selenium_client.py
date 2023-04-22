@@ -339,15 +339,14 @@ class ManpaSeleniumWebDriver:
             # or, get the already downloaded file
             if self._driver.execute_script("return %s.shadowRoot.querySelector('a[id=\"show\"]')" % (downloadFileSelector)) is not None:
                 fullfn = os.path.join(self._parent._tmpDownloadDir, filename)
+                downloadTmpFullfn = fullfn + ".crdownload"
 
-                print(filename)
-                print(fullfn)
-                # sometimes the renaming is not finished when the page changes to complete state, but whatever it should be done in 5 seconds
-                for i in range(0, 5):
-                    if os.path.exists(fullfn):
-                        break
+                # the renaming may not finish when the download item changes to complete state, it may take much time
+                i = 0
+                while os.path.exists(downloadTmpFullfn):
+                    print(i)
                     time.sleep(1)
-                    print(i, fullfn)
+                    i += 1
                 assert os.path.exists(fullfn)
                 assert len(os.listdir(self._parent._tmpDownloadDir)) == 1
 
