@@ -29,3 +29,9 @@ driver = webdriver.Chrome(
     service=Service(ChromeDriverManager().install()),
     seleniumwire_options={'request_storage_base_dir': '/tmp'}
 )
+
+
+selenium.common.exceptions.WebDriverException: Message: disconnected: received Inspector.detached event
+when len(self._driver.window_handles)
+
+
