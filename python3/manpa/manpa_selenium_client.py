@@ -377,6 +377,7 @@ class ManpaSeleniumWebDriver:
             except selenium.common.exceptions.WebDriverException as e:
                 # really don't know why this happens even after STFW, may be a chromium bug at least on version 111.0.5563.110
                 if "disconnected: received Inspector.detached event" in e.msg:
+                    print("debug: received Inspector.detached event")
                     time.sleep(1)
                     continue
                 raise
