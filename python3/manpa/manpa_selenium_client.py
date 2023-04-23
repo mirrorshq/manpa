@@ -86,11 +86,11 @@ class ManpaSeleniumWebDriver:
 
             # open main tab
             self._driver.execute_script("window.open()")
-            self._driver.switch_to.window(self._driver.window_handles[-1])
+            self._driver.switch_to.window(self.__getWindowHandles()[-1])
 
             # init self._curTabIndex
-            assert len(self._driver.window_handles) == 2
-            self._curTabIndex = len(self._driver.window_handles) - 1
+            assert len(self.__getWindowHandles()) == 2
+            self._curTabIndex = len(self.__getWindowHandles()) - 1
 
         except Exception:
             self.dispose()
@@ -116,15 +116,15 @@ class ManpaSeleniumWebDriver:
                 ManpaUtil.waitRandomTime()
 
     def open_page_in_new_tab(self, url):
-        assert self._curTabIndex == len(self._driver.window_handles) - 1    # we must be viewing the last tab
+        assert self._curTabIndex == len(self.__getWindowHandles()) - 1    # we must be viewing the last tab
 
         # open new tab
         self._driver.execute_script("window.open()")
-        assert self._curTabIndex == len(self._driver.window_handles) - 2     # ensure the new tab is really opened
+        assert self._curTabIndex == len(self.__getWindowHandles()) - 2     # ensure the new tab is really opened
 
         # switch to new tab
-        self._driver.switch_to.window(self._driver.window_handles[-1])
-        self._curTabIndex = len(self._driver.window_handles) - 1
+        self._driver.switch_to.window(self.__getWindowHandles()[-1])
+        self._curTabIndex = len(self.__getWindowHandles()) - 1
 
         # load page
         while True:
@@ -146,16 +146,16 @@ class ManpaSeleniumWebDriver:
                 self._driver.refresh()
 
     def click_for_page_in_new_tab(self, elem):
-        assert self._curTabIndex == len(self._driver.window_handles) - 1        # we must be viewing the last tab
+        assert self._curTabIndex == len(self.__getWindowHandles()) - 1        # we must be viewing the last tab
 
         # for this link, after click browser will: 1. auto open a new tab; 2. switch to it; 3. load the new page
         self._click(elem)
 
         # after click, it may need some time for the new tab to be opened (for example the <a> tag is backed by javascript)
-        while self._curTabIndex == len(self._driver.window_handles) - 1:
+        while self._curTabIndex == len(self.__getWindowHandles()) - 1:
             time.sleep(1)
-        assert self._curTabIndex == len(self._driver.window_handles) - 2
-        self._curTabIndex = len(self._driver.window_handles) - 1
+        assert self._curTabIndex == len(self.__getWindowHandles()) - 2
+        self._curTabIndex = len(self.__getWindowHandles()) - 1
 
         # post process, reload page if neccessary
         while True:
@@ -177,12 +177,12 @@ class ManpaSeleniumWebDriver:
         return ret[1]       # return fullfn of downloaded file
 
     def close_current_tab(self):
-        assert len(self._driver.window_handles) > 2
-        assert self._curTabIndex == len(self._driver.window_handles) - 1        # we must be viewing the last tab
+        assert len(self.__getWindowHandles()) > 2
+        assert self._curTabIndex == len(self.__getWindowHandles()) - 1        # we must be viewing the last tab
 
         self._driver.close()
-        self._driver.switch_to.window(self._driver.window_handles[-1])
-        self._curTabIndex = len(self._driver.window_handles) - 1
+        self._driver.switch_to.window(self.__getWindowHandles()[-1])
+        self._curTabIndex = len(self.__getWindowHandles()) - 1
 
     @property
     def current_tab_index(self):
@@ -203,10 +203,10 @@ class ManpaSeleniumWebDriver:
         # assume currently we are viewing the last tab
 
         # some assumption
-        assert len(self._driver.window_handles) == 2 and self._curTabIndex == len(self._driver.window_handles) - 1
+        assert len(self.__getWindowHandles()) == 2 and self._curTabIndex == len(self.__getWindowHandles()) - 1
 
         # open new tab as download manager
-        self._driver.switch_to.window(self._driver.window_handles[0])
+        self._driver.switch_to.window(self.__getWindowHandles()[0])
         self._driver.get("chrome://downloads/")
         while self._driver.execute_script("return %s" % (downloadManagerSelector)) is None:
             time.sleep(1)
@@ -224,7 +224,7 @@ class ManpaSeleniumWebDriver:
         time.sleep(1)
 
         # switch to the tab we from
-        self._driver.switch_to.window(self._driver.window_handles[-1])
+        self._driver.switch_to.window(self.__getWindowHandles()[-1])
 
         # return result
         return (url, filename)
@@ -295,7 +295,7 @@ class ManpaSeleniumWebDriver:
         ManpaUtil.waitRandomTime()
 
     def __waitForDownloadUrlOrFile(self, bAcceptUrl):
-        assert self._curTabIndex == len(self._driver.window_handles) - 1        # we must be viewing the last tab
+        assert self._curTabIndex == len(self.__getWindowHandles()) - 1        # we must be viewing the last tab
         assert len(os.listdir(self._parent._tmpDownloadDir)) == 0               # download directory is empty
 
         ret = None
@@ -308,13 +308,13 @@ class ManpaSeleniumWebDriver:
 
             # some <a> tag opens a new tab for downloading, it should auto close after the download starts
             # but if the new tab keeps being in "complete" state and not auto-closed for 1 seconds, it means download fails, we need to refresh it
-            if self._curTabIndex < len(self._driver.window_handles) - 1:
-                assert self._curTabIndex == len(self._driver.window_handles) - 2
-                self._driver.switch_to.window(self._driver.window_handles[-1])                  # browser's auto-switching-to-new-tab is not synced to selenium, so we need to switch manually
+            if self._curTabIndex < len(self.__getWindowHandles()) - 1:
+                assert self._curTabIndex == len(self.__getWindowHandles()) - 2
+                self._driver.switch_to.window(self.__getWindowHandles()[-1])                  # browser's auto-switching-to-new-tab is not synced to selenium, so we need to switch manually
                 if self._driver.execute_script("return document.readyState") == "complete":     # FIXME: there's a little chance that the new tab is auto-closed before this line, what to do?
                     time.sleep(1)
-                    if self._curTabIndex < len(self._driver.window_handles) - 1:
-                        assert self._curTabIndex == len(self._driver.window_handles) - 2
+                    if self._curTabIndex < len(self.__getWindowHandles()) - 1:
+                        assert self._curTabIndex == len(self.__getWindowHandles()) - 2
                         assert self._driver.execute_script("return document.readyState") == "complete"
                         self._driver.refresh()
 
@@ -322,7 +322,7 @@ class ManpaSeleniumWebDriver:
 
         # get information from download tab
         # FIMXE: should assert that there's only one download item
-        self._driver.switch_to.window(self._driver.window_handles[0])
+        self._driver.switch_to.window(self.__getWindowHandles()[0])
         url = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').href" % (downloadFileSelector))
         filename = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').text" % (downloadFileSelector))
         while True:
@@ -357,18 +357,29 @@ class ManpaSeleniumWebDriver:
         time.sleep(1)
 
         # close the not-auto-closed tab opened by some <a> tags, maybe due to download fail, maybe due to other reasons
-        if self._curTabIndex < len(self._driver.window_handles) - 1:
-            assert self._curTabIndex == len(self._driver.window_handles) - 2
-            self._driver.switch_to.window(self._driver.window_handles[-1])
+        if self._curTabIndex < len(self.__getWindowHandles()) - 1:
+            assert self._curTabIndex == len(self.__getWindowHandles()) - 2
+            self._driver.switch_to.window(self.__getWindowHandles()[-1])
             self._driver.close()
             # we don't switch back to download tab here, because we will switch to the tab we are from finally
 
         # switch to the tab we are from
-        assert len(self._driver.window_handles) == 2
-        self._driver.switch_to.window(self._driver.window_handles[-1])
+        assert len(self.__getWindowHandles()) == 2
+        self._driver.switch_to.window(self.__getWindowHandles()[-1])
 
         # return result
         return ret
+
+    def __getWindowHandles(self):
+        while True:
+            try:
+                return self._driver.window_handles
+            except selenium.common.exceptions.WebDriverException as e:
+                # really don't know why this happens even after STFW, may be a chromium bug at least on version 111.0.5563.110
+                if "disconnected: received Inspector.detached event" in e.msg:
+                    time.sleep(1)
+                    continue
+                raise
 
     def __getattr__(self, attr):
         if attr in ["get", "switch_to", "window_handles"]:
