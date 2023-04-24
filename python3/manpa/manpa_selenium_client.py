@@ -171,10 +171,12 @@ class ManpaSeleniumWebDriver:
         return self.__waitForDownloadUrlOrFile(bAcceptUrl=True)
 
     def click_for_downloaded_file(self, elem):
-        self._click(elem)
-        ret = self.__waitForDownloadUrlOrFile(bAcceptUrl=False)
-        assert not ret[0]
-        return ret[1]       # return fullfn of downloaded file
+        # chromium may keep downloading a file forever, so we can't support this method, at least on version 111.0.5563.110
+        assert False
+        # self._click(elem)
+        # ret = self.__waitForDownloadUrlOrFile(bAcceptUrl=False)
+        # assert not ret[0]
+        # return ret[1]       # return fullfn of downloaded file
 
     def close_current_tab(self):
         assert len(self.__getWindowHandles()) > 2
@@ -311,7 +313,7 @@ class ManpaSeleniumWebDriver:
             if self._curTabIndex < len(self.__getWindowHandles()) - 1:
                 assert self._curTabIndex == len(self.__getWindowHandles()) - 2
                 self._driver.switch_to.window(self.__getWindowHandles()[-1])                  # browser's auto-switching-to-new-tab is not synced to selenium, so we need to switch manually
-                if self._driver.execute_script("return document.readyState") == "complete":     # FIXME: there's a little chance that the new tab is auto-closed before this line, what to do?
+                if self._driver.execute_script("return document.readyState") == "complete":   # FIXME: there's a little chance that the new tab is auto-closed before this line, what to do?
                     time.sleep(1)
                     if self._curTabIndex < len(self.__getWindowHandles()) - 1:
                         assert self._curTabIndex == len(self.__getWindowHandles()) - 2
