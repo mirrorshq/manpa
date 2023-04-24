@@ -331,11 +331,17 @@ class ManpaSeleniumWebDriver:
             if bAcceptUrl:
                 # cancel download, delete download item
                 cancelLink = self._driver.execute_script("return %s.shadowRoot.querySelector('cr-button[focus-type=\"cancel\"]')" % (downloadFileSelector))
-                if cancelLink is not None:
-                    cancelLink.click()
+                while cancelLink is not None:
+                    try:
+                        cancelLink.click()
+                    except selenium.common.exceptions.ElementNotInteractableException:
+                        # download finished before click, so the cancel button is not valid when clicking
+                        break
                     time.sleep(1)
                     assert len(os.listdir(self._parent._tmpDownloadDir)) == 0   # download directory is empty
                     ret = (True, url, filename)
+                    break
+                if ret is not None:
                     break
 
             # or, get the already downloaded file
