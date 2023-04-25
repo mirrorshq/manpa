@@ -285,6 +285,8 @@ class ManpaSeleniumWebDriver:
                 raise InternalWebDriverRecoverableError()
             elif tlist[0].text == "ERR_CONNECTION_CLOSED":
                 raise InternalWebDriverRecoverableError()
+            elif tlist[0].text == "ERR_EMPTY_RESPONSE":
+                raise InternalWebDriverRecoverableError()
             elif tlist[0].text == "ERR_PROXY_CONNECTION_FAILED" and len(self._parent._proxyList) > 0:
                 raise InternalWebDriverRecoverableError()
             elif tlist[0].text == "ERR_TUNNEL_CONNECTION_FAILED" and len(self._parent._proxyList) > 0:
