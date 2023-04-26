@@ -185,6 +185,7 @@ class ManpaSeleniumWebDriver:
             with self._parent.open_downloader() as downloader:
                 item = ManpaDownloadItemGeneralFile(url=ret[1], local_file_path=fullfn)
                 downloader.start_download([item])
+                downloader.get_progress()               # FIXME: check return value
             return fullfn
         else:
             # return fullfn of downloaded file
