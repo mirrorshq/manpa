@@ -26,6 +26,7 @@
 
 import os
 import time
+import shutil
 import random
 import selenium
 import subprocess
@@ -92,6 +93,19 @@ class SeleniumUtil:
 
 
 class ManpaUtil:
+
+    @staticmethod
+    def forceDelete(path):
+        if os.path.islink(path):
+            os.remove(path)
+        elif os.path.isfile(path):
+            os.remove(path)
+        elif os.path.isdir(path):
+            shutil.rmtree(path)
+        elif os.path.lexists(path):
+            os.remove(path)             # other type of file, such as device node
+        else:
+            pass                        # path does not exist, do nothing
 
     @staticmethod
     def getRandomUserAgent():
