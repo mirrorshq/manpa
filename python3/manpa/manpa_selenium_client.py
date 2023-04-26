@@ -310,11 +310,7 @@ class ManpaSeleniumWebDriver:
         # get information from download tab
         # FIMXE: should assert that there's only one download item
         self._driver.switch_to.window(self.__getWindowHandles()[0])
-
-        print("debug1")
-        time.sleep(1)       # FIXME
-        print("debug2")
-
+        time.sleep(1)                                                   # strange, download page should be already prepared
         url = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').href" % (downloadFileSelector))
         filename = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').text" % (downloadFileSelector))
         while True:
