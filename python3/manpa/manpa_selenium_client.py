@@ -107,6 +107,7 @@ class ManpaSeleniumWebDriver:
             self._parent = None
 
     def open_page(self, url):
+        i = 0
         while True:
             try:
                 self.__get(url)
@@ -114,6 +115,9 @@ class ManpaSeleniumWebDriver:
                 break
             except InternalWebDriverRecoverableError:
                 ManpaUtil.waitRandomTime()
+                if i > 10:
+                    print("debug: %d, %s, %s" % (i, InternalWebDriverRecoverableError.msg, url))
+                i += 1
 
     def open_page_in_new_tab(self, url):
         assert self._curTabIndex == len(self.__getWindowHandles()) - 1    # we must be viewing the last tab
@@ -264,33 +268,37 @@ class ManpaSeleniumWebDriver:
             raise InternalWebDriverRecoverableError()
         except selenium.common.exceptions.WebDriverException as e:
             if "net::ERR_CONNECTION_CLOSED" in e.msg:
-                raise InternalWebDriverRecoverableError()           # unknown error: net::ERR_CONNECTION_CLOSED
+                raise InternalWebDriverRecoverableError("ERR_CONNECTION_CLOSED")                # unknown error: net::ERR_CONNECTION_CLOSED
             if len(self._parent._proxyList) > 0:
                 if "net::ERR_PROXY_CONNECTION_FAILED" in e.msg:
-                    raise InternalWebDriverRecoverableError()       # unknown error: net::ERR_PROXY_CONNECTION_FAILED
+                    raise InternalWebDriverRecoverableError("ERR_PROXY_CONNECTION_FAILED")      # unknown error: net::ERR_PROXY_CONNECTION_FAILED
                 if "net::ERR_TUNNEL_CONNECTION_FAILED" in e.msg:
-                    raise InternalWebDriverRecoverableError()       # unknown error: net::ERR_TUNNEL_CONNECTION_FAILED
+                    raise InternalWebDriverRecoverableError("ERR_TUNNEL_CONNECTION_FAILED")     # unknown error: net::ERR_TUNNEL_CONNECTION_FAILED
             raise
 
     def __pageLoadPostProcess(self):
         # wait for that the page is really loaded
+        i = 0
         while self._driver.execute_script("return document.readyState") != "complete":
+            if i > 3600:
+                print("debug: %d, %s, %s" % (i, self._driver.execute_script("return document.readyState"), self._driver.current_url))
             time.sleep(1)
+            i += 1
 
         # process errors
         tlist = self._driver.find_elements(by=By.XPATH, value=".//div[@class='error-code']")
         if len(tlist) > 0:
             assert len(tlist) == 1
             if tlist[0].text == "ERR_TIMED_OUT":
-                raise InternalWebDriverRecoverableError()
+                raise InternalWebDriverRecoverableError("ERR_TIMED_OUT")
             elif tlist[0].text == "ERR_CONNECTION_CLOSED":
-                raise InternalWebDriverRecoverableError()
+                raise InternalWebDriverRecoverableError("ERR_CONNECTION_CLOSED")
             elif tlist[0].text == "ERR_EMPTY_RESPONSE":
-                raise InternalWebDriverRecoverableError()
+                raise InternalWebDriverRecoverableError("ERR_EMPTY_RESPONSE")
             elif tlist[0].text == "ERR_PROXY_CONNECTION_FAILED" and len(self._parent._proxyList) > 0:
-                raise InternalWebDriverRecoverableError()
+                raise InternalWebDriverRecoverableError("ERR_PROXY_CONNECTION_FAILED")
             elif tlist[0].text == "ERR_TUNNEL_CONNECTION_FAILED" and len(self._parent._proxyList) > 0:
-                raise InternalWebDriverRecoverableError()
+                raise InternalWebDriverRecoverableError("ERR_TUNNEL_CONNECTION_FAILED")
             else:
                 # unrecoverable
                 raise InternalWebDriverOtherError(tlist[0].text)
