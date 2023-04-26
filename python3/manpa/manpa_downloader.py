@@ -86,9 +86,8 @@ class ManpaDownloader:
     def __exit__(self, type, value, traceback):
         self.dispose()
 
-    def _tmpDownloadWgetDownloadFile(self, url, filename=None, using_tmpfile=False):
-        if filename is None:
-            assert not using_tmpfile
+    def _tmpDownloadWgetDownloadFile(self, url, targetFullfn=None, using_tmpfile=False):
+        assert not using_tmpfile
 
         if len(self._parent._proxyList) > 0:
             envDict = {
@@ -100,9 +99,8 @@ class ManpaDownloader:
         else:
             envDict = None
 
-        targetFullfn = os.path.join(self._parent.downloadDir, filename)
         if using_tmpfile:
-            downloadingFullfn = os.path.join(self._parent.downloadDir, ".downloading")
+            downloadingFullfn = os.path.join(os.path.dirname(targetFullfn), ".downloading")
         else:
             downloadingFullfn = targetFullfn
 
