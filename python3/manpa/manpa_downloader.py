@@ -80,6 +80,12 @@ class ManpaDownloader:
         # FIXME
         return []
 
+    def __enter__(self):
+        return self
+
+    def __exit__(self, type, value, traceback):
+        self.dispose()
+
     def _tmpDownloadWgetDownloadFile(self, url, filename=None, using_tmpfile=False):
         if filename is None:
             assert not using_tmpfile
@@ -112,6 +118,7 @@ class ManpaDownloader:
                 subprocess.check_call(["wget", "-c", "-U", ua, "--quiet", "-O", downloadingFullfn, url], env=envDict)
                 break
             except subprocess.CalledProcessError:
+                print("debug: Fetch file \"%s\" failed for the %d time, retrying." % (url, i + 1))
                 time.sleep(random.randint(10, 60))
                 i += 1
 
