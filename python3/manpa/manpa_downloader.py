@@ -33,14 +33,29 @@ class ManpaDownloader:
         self._parent = parent
         self._parent._downloaderList.append(self)
 
-        self._working = False
+        self._itemList = []
 
     def dispose(self):
+        assert len(self._itemList) == 0
         if True:
-            self._parent._seleniumClientList.remove(self)
+            self._parent._downloaderList.remove(self)
             self._parent = None
 
-    def download(self, download_item_list, progress_callback=None):
+    def is_downloading(self):
+        return len(self._itemList) > 0
+
+    def start_download(self, download_items):
+        assert not self.is_working()
+
+        if len(download_items) == 0:
+            return
+
+        self._itemList = download_items
+
+    def stop_download(self):
+        self._itemList = []
+
+    def get_progress(self):
         pass
 
 
