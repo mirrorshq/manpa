@@ -56,8 +56,31 @@ class ManpaDownloader:
 
         for item in download_items:
             if isinstance(item, ManpaDownloadItemGeneralFile):
+                assert len(self._itemList) == 1
+            elif isinstance(item, ManpaDownloadItemGeneralDir):
+                assert False
+            elif isinstance(item, ManpaDownloadItemRsync):
+                assert False
+            elif isinstance(item, ManpaDownloadItemBittorrent):
+                assert False
+            elif isinstance(item, ManpaDownloadItemBaiduPan):
+                assert False
+            elif isinstance(item, ManpaDownloadItemAliYunPan):
+                assert False
+            else:
+                assert False
+
+        self._itemList = download_items
+
+    def stop_download(self):
+        # FIXME
+        assert False
+
+    def get_progress(self):
+        ret = []
+        for item in self._itemList:
+            if isinstance(item, ManpaDownloadItemGeneralFile):
                 # FIXME: should be async
-                assert len(download_items) == 1
                 self._tmpDownloadWgetDownloadFile(item.url, item.local_file_path, False)
             elif isinstance(item, ManpaDownloadItemGeneralDir):
                 assert False
@@ -72,13 +95,9 @@ class ManpaDownloader:
             else:
                 assert False
 
-    def stop_download(self):
         # FIXME
         self._itemList = []
-
-    def get_progress(self):
-        # FIXME
-        return []
+        return ret
 
     def __enter__(self):
         return self
