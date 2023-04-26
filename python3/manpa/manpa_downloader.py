@@ -57,7 +57,7 @@ class ManpaDownloader:
         for item in download_items:
             if isinstance(item, ManpaDownloadItemGeneralFile):
                 # FIXME: should be async
-                assert len(item) == 1
+                assert len(download_items) == 1
                 self._tmpDownloadWgetDownloadFile(item.url, item.local_file_path, False)
             elif isinstance(item, ManpaDownloadItemGeneralDir):
                 assert False
