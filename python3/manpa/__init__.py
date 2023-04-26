@@ -35,7 +35,12 @@ __version__ = "0.0.1"
 
 __all__ = [
     'Manpa',
-    'InterceptionDetectedException',
+    'ManpaDownloadItemGeneralFile',
+    'ManpaDownloadItemGeneralDir',
+    'ManpaDownloadItemRsync',
+    'ManpaDownloadItemBittorrent',
+    'ManpaDownloadItemBaiduPan',
+    'ManpaDownloadItemAliYunPan',
     'DocTemplLogin',
     'DocTemplSingleEntity',
     'DocTemplSingleEntityWithDetail',
@@ -44,10 +49,18 @@ __all__ = [
     'DocTemplDownload',
     'MultiFrameNaviMenuMain',
     'MultiFrameNaviMain',
+    'InterceptionDetectedException',
 ]
 
 from .manpa import Manpa
-from .manpa_exception import InterceptionDetectedException
+
+from .manpa_downloader import ManpaDownloadItemGeneralFile
+from .manpa_downloader import ManpaDownloadItemGeneralDir
+from .manpa_downloader import ManpaDownloadItemRsync
+from .manpa_downloader import ManpaDownloadItemBittorrent
+from .manpa_downloader import ManpaDownloadItemBaiduPan
+from .manpa_downloader import ManpaDownloadItemAliYunPan
+
 from .manpa_doctempl import DocTemplLogin
 from .manpa_doctempl import DocTemplSingleEntity
 from .manpa_doctempl import DocTemplSingleEntityWithDetail
@@ -56,3 +69,5 @@ from .manpa_doctempl import DocTemplEntityListWithDetail
 from .manpa_doctempl import DocTemplDownload
 from .manpa_doctempl import MultiFrameNaviMain
 from .manpa_doctempl import MultiFrameNaviMenuMain
+
+from .manpa_exception import InterceptionDetectedException
