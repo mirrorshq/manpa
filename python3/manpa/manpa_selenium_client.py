@@ -176,8 +176,9 @@ class ManpaSeleniumWebDriver:
         return self.__waitForDownloadUrlOrFile(bAcceptUrl=True)
 
     def click_for_downloaded_file(self, elem):
-        # chromium may keep downloading a file forever, at least on version 111.0.5563.110
         self._click(elem)
+
+        # chromium may keep downloading a file forever, at least on version 111.0.5563.110, so we can only rely on external downloader
         ret = self.__waitForDownloadUrlOrFile(bAcceptUrl=True)
         if ret[0]:
             fullfn = os.path.join(self._parent._tmpDownloadDir, ret[2])
