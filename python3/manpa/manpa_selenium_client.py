@@ -30,6 +30,7 @@ import selenium
 import selenium.webdriver
 from selenium.webdriver.common.by import By
 from .manpa_util import ManpaUtil, SeleniumUtil
+from .manpa_downloader import ManpaDownloadItemGeneralFile
 from .manpa_exception import InterceptionDetectedException
 
 
@@ -175,12 +176,18 @@ class ManpaSeleniumWebDriver:
         return self.__waitForDownloadUrlOrFile(bAcceptUrl=True)
 
     def click_for_downloaded_file(self, elem):
-        # chromium may keep downloading a file forever, so we can't support this method, at least on version 111.0.5563.110
-        assert False
-        # self._click(elem)
-        # ret = self.__waitForDownloadUrlOrFile(bAcceptUrl=False)
-        # assert not ret[0]
-        # return ret[1]       # return fullfn of downloaded file
+        # chromium may keep downloading a file forever, at least on version 111.0.5563.110
+        self._click(elem)
+        ret = self.__waitForDownloadUrlOrFile(bAcceptUrl=True)
+        if ret[0]:
+            fullfn = os.path.join(self._parent._tmpDownloadDir, ret[2])
+            with self._parent.open_downloader() as downloader:
+                item = ManpaDownloadItemGeneralFile(url=ret[1], local_file_path=fullfn)
+                downloader.download([item])
+            return fullfn
+        else:
+            # return fullfn of downloaded file
+            return ret[1]
 
     def close_current_tab(self):
         assert len(self.__getWindowHandles()) > 2
