@@ -210,39 +210,6 @@ class ManpaSeleniumWebDriver:
     def click_and_wait(self, elem):
         self.click_for_page(elem)
 
-    # deprecated, use click_and_retrieve_download_information() instead
-    def retrieve_download_information_and_remove_download(self):
-        # return (url, filename)
-        # webdriver.find_element is not valid here because download page uses shadow DOM
-        # assume currently we are viewing the last tab
-
-        # some assumption
-        assert len(self.__getWindowHandles()) == 2 and self._curTabIndex == len(self.__getWindowHandles()) - 1
-
-        # open new tab as download manager
-        self._driver.switch_to.window(self.__getWindowHandles()[0])
-        self._driver.get("chrome://downloads/")
-        while self._driver.execute_script("return %s" % (downloadManagerSelector)) is None:
-            time.sleep(1)
-        while self._driver.execute_script("return %s" % (downloadFileSelector)) is None:
-            time.sleep(1)
-
-        # get information
-        url = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').href" % (downloadFileSelector))
-        filename = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').text" % (downloadFileSelector))
-
-        # cancel download, delete download item
-        self._driver.execute_script("%s.shadowRoot.querySelector('cr-button[focus-type=\"cancel\"]').click()" % (downloadFileSelector))
-        time.sleep(1)
-        self._driver.execute_script("%s.shadowRoot.querySelector('cr-icon-button[id=\"remove\"]').click()" % (downloadFileSelector))
-        time.sleep(1)
-
-        # switch to the tab we from
-        self._driver.switch_to.window(self.__getWindowHandles()[-1])
-
-        # return result
-        return (url, filename)
-
     def mark_identified_element(self, element, message=None):
         # FIXME
         return
@@ -343,6 +310,11 @@ class ManpaSeleniumWebDriver:
         # get information from download tab
         # FIMXE: should assert that there's only one download item
         self._driver.switch_to.window(self.__getWindowHandles()[0])
+
+        print("debug1")
+        time.sleep(1)       # FIXME
+        print("debug2")
+
         url = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').href" % (downloadFileSelector))
         filename = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').text" % (downloadFileSelector))
         while True:
