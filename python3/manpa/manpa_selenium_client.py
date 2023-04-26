@@ -184,7 +184,7 @@ class ManpaSeleniumWebDriver:
             fullfn = os.path.join(self._parent._tmpDownloadDir, ret[2])
             with self._parent.open_downloader() as downloader:
                 item = ManpaDownloadItemGeneralFile(url=ret[1], local_file_path=fullfn)
-                downloader.download([item])
+                downloader.start_download([item])
             return fullfn
         else:
             # return fullfn of downloaded file
