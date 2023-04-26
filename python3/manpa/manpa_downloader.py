@@ -110,10 +110,14 @@ class ManpaDownloader:
         ManpaUtil.forceDelete(downloadingFullfn)
         ManpaUtil.forceDelete(targetFullfn)
 
+        cmdlist = ["wget", "-c"]
+        if ua is not None:
+            cmdlist += ["-U", ua]
+        cmdlist += ["--quiet", "-O", downloadingFullfn, url]
         i = 0
         while True:
             try:
-                subprocess.check_call(["wget", "-c", "-U", ua, "--quiet", "-O", downloadingFullfn, url], env=envDict)
+                subprocess.check_call(cmdlist, env=envDict)
                 break
             except subprocess.CalledProcessError:
                 print("debug: Fetch file \"%s\" failed for the %d time, retrying." % (url, i + 1))
