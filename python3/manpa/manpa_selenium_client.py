@@ -82,8 +82,12 @@ class ManpaSeleniumWebDriver:
             # open download tab
             # FIMXE: should assert that there's no download item
             self._driver.get("chrome://downloads/")
+            i = 1
             while self._driver.execute_script("return %s" % (downloadManagerSelector)) is None:
+                if i > 3 and self._parent._warnCallback is not None:
+                    self._parent._warnCallback("Download tab has been loading for %d seconds." % (i))
                 time.sleep(1)
+                i += 1
 
             # open main tab
             self._driver.execute_script("window.open()")
