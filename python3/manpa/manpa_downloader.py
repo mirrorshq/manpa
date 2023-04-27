@@ -54,7 +54,7 @@ class ManpaDownloader:
 
         for item in download_items:
             if isinstance(item, ManpaDownloadItemGeneralFile):
-                assert len(self._itemList) == 1
+                assert len(download_items) == 1
             elif isinstance(item, ManpaDownloadItemGeneralDir):
                 assert False
             elif isinstance(item, ManpaDownloadItemRsync):
