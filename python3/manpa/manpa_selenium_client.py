@@ -82,9 +82,9 @@ class ManpaSeleniumWebDriver:
             # open download tab
             # FIMXE: should assert that there's no download item
             self._driver.get("chrome://downloads/")
-            i = 1
+            i = 0
             while self._driver.execute_script("return %s" % (downloadManagerSelector)) is None:
-                if i > 1 and self._parent._warnCallback is not None:
+                if i >= 1 and self._parent._warnCallback is not None:
                     self._parent._warnCallback("Download tab has been loading for %d seconds." % (i))
                 time.sleep(1)
                 i += 1
@@ -310,6 +310,7 @@ class ManpaSeleniumWebDriver:
         ret = None
 
         # wait for download to start
+        i = 0
         while True:
             # wait file appears in download dir
             if len(os.listdir(self._parent._tmpDownloadDir)) > 0:
@@ -327,7 +328,10 @@ class ManpaSeleniumWebDriver:
                         assert self._driver.execute_script("return document.readyState") == "complete"
                         self._driver.refresh()
 
+            if i >= 10 and self._parent._warnCallback is not None:
+                self._parent._warnCallback("Download has not been started for %d seconds." % (i))
             time.sleep(1)
+            i += 1
 
         # get information from download tab
         # FIMXE: should assert that there's only one download item
@@ -360,7 +364,7 @@ class ManpaSeleniumWebDriver:
                 # renaming may not finish when the download item changes to complete state (we have encountered a 7 seconds delay)
                 i = 0
                 while os.path.exists(downloadTmpFullfn):
-                    if i > 10 and self._parent._warnCallback is not None:
+                    if i >= 10 and self._parent._warnCallback is not None:
                         self._parent._warnCallback("Renaming not finished after download item state change for %d seconds" % (i + 1))
                     time.sleep(1)
                     i += 1
