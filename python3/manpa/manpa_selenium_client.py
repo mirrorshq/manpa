@@ -75,9 +75,13 @@ class ManpaSeleniumWebDriver:
                     "safebrowsing.disable_download_protection": True,
                 })
 
+            # select chromium capabilities
+            caps = DesiredCapabilities().CHROME
+            caps["pageLoadStrategy"] = "none"           # we wait by ourself
+
             # create webdriver object
             options.add_experimental_option("prefs", prefs)
-            self._driver = selenium.webdriver.Chrome(options=options)
+            self._driver = selenium.webdriver.Chrome(options=options, desired_capabilities=caps)
 
             # open download tab
             # FIMXE: should assert that there's no download item
@@ -255,6 +259,7 @@ class ManpaSeleniumWebDriver:
             self._parent._intercepted = True
             raise InterceptionDetectedException()
 
+    # FIXME: perhaps it is not needed anymore since pageLoadStrategy=none
     def __get(self, url):
         try:
             self._driver.get(url)
