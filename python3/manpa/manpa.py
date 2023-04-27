@@ -95,7 +95,7 @@ class Manpa:
         self._downloaderList = []           # can be modified by client object
         self._intercepted = False           # can be modified by client object
 
-        self._warnCallback = None
+        self._warnCallback = self._defaultWarnCallback
 
     def dispose(self):
         self._warnCallback = None
@@ -127,7 +127,10 @@ class Manpa:
         self.dispose()
 
     def set_warning_callback(self, warning_callback):
-        self._warnCallback = warning_callback
+        if warning_callback is not None:
+            self._warnCallback = warning_callback
+        else:
+            self._warnCallback = self._defaultWarnCallback
 
     def has_been_intercepted(self):
         return self._intercepted
@@ -150,3 +153,6 @@ class Manpa:
     # deprecated
     def open_selenium_client(self):
         return self.open_webclient("selenium")
+
+    def _defaultWarnCallback(self):
+        pass

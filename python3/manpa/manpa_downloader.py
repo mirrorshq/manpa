@@ -137,8 +137,7 @@ class ManpaDownloader:
                 subprocess.check_call(cmdlist, env=envDict)
                 break
             except subprocess.CalledProcessError:
-                if self._parent._warnCallback is not None:
-                    self._parent._warnCallback("Download file from \"%s\" failed for the %d time." % (url, i))
+                self._parent._warnCallback("Download file from \"%s\" failed for the %d time." % (url, i))
 
         if using_tmpfile:
             os.rename(downloadingFullfn, targetFullfn)
