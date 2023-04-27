@@ -139,7 +139,8 @@ class ManpaDownloader:
                 subprocess.check_call(cmdlist, env=envDict)
                 break
             except subprocess.CalledProcessError:
-                print("debug: Fetch file \"%s\" failed for the %d time, retrying." % (url, i + 1))
+                if self._parent._warnCallback is not None:
+                    self._parent._warnCallback("Download file from \"%s\" failed for the %d time, retrying." % (url, i + 1))
                 time.sleep(random.randint(10, 60))
                 i += 1
 

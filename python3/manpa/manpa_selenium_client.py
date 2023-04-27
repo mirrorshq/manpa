@@ -336,9 +336,14 @@ class ManpaSeleniumWebDriver:
                 fullfn = os.path.join(self._parent._tmpDownloadDir, filename)
                 downloadTmpFullfn = fullfn + ".crdownload"
 
-                # renaming may not finish when the download item changes to complete state, it may take much time
+                # renaming may not finish when the download item changes to complete state (we have encountered a 7 seconds delay)
+                i = 0
                 while os.path.exists(downloadTmpFullfn):
+                    if i > 10 and self._parent._warnCallback is not None:
+                        self._parent._warnCallback("Renaming not finished after download item state change for %d seconds" % (i + 1))
                     time.sleep(1)
+                    i += 1
+
                 assert os.path.exists(fullfn)
                 assert len(os.listdir(self._parent._tmpDownloadDir)) == 1
 
@@ -372,7 +377,8 @@ class ManpaSeleniumWebDriver:
             except selenium.common.exceptions.WebDriverException as e:
                 # really don't know why this happens even after STFW, may be a chromium bug at least on version 111.0.5563.110
                 if "disconnected: received Inspector.detached event" in e.msg:
-                    print("debug: received Inspector.detached event")
+                    if self._parent._warnCallback is not None:
+                        self._parent._warnCallback("Inspector.detached event received when get window handles, retrying")
                     time.sleep(1)
                     continue
                 raise
