@@ -419,7 +419,7 @@ class ManpaSeleniumWebDriver:
                 # really don't know why this happens even after STFW, may be a chromium bug at least on version 111.0.5563.110
                 if "disconnected: received Inspector.detached event" in e.msg:
                     if self._parent._warnCallback is not None:
-                        self._parent._warnCallback("Inspector.detached event received when get window handles, retrying")
+                        self._parent._warnCallback("Inspector.detached event received when get window handles.")
                     time.sleep(1)
                     continue
                 raise
