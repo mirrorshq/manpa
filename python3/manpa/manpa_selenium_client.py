@@ -115,7 +115,7 @@ class ManpaSeleniumWebDriver:
             self._parent = None
 
     def open_page(self, url):
-        for i in ManpaUtil.sleepyZeroToMax(0, "middle"):
+        for i in ManpaUtil.sleepyZeroToMax(1, "middle"):
             try:
                 self.__get(url)
                 self.__pageLoadPostProcess()
