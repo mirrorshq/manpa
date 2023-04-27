@@ -259,7 +259,7 @@ class ManpaSeleniumWebDriver:
         try:
             self._driver.get(url)
         except selenium.common.exceptions.TimeoutException:
-            raise InternalWebDriverRecoverableError()
+            raise InternalWebDriverRecoverableError("ERR_TIME_OUT")
         except selenium.common.exceptions.WebDriverException as e:
             if "net::ERR_CONNECTION_CLOSED" in e.msg:
                 raise InternalWebDriverRecoverableError("ERR_CONNECTION_CLOSED")                # unknown error: net::ERR_CONNECTION_CLOSED
@@ -273,9 +273,12 @@ class ManpaSeleniumWebDriver:
     def __pageLoadPostProcess(self):
         # wait for that the page is really loaded
         i = 0
-        while self._driver.execute_script("return document.readyState") != "complete":
-            if i > 3600:
-                print("debug: %d, %s, %s" % (i, self._driver.execute_script("return document.readyState"), self._driver.current_url))
+        while True:
+            s = self._driver.execute_script("return document.readyState")
+            if s == "complete":
+                break
+            if i >= 3600 and i % 60 == 0 and self._parent._warnCallback is not None:
+                self._parent._warnCallback("Document has not been ready (current readyState: %s) for URL \"%s\" for %d seconds." % (s, self._driver.current_url, i))
             time.sleep(1)
             i += 1
 
