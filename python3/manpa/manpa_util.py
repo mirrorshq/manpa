@@ -96,13 +96,13 @@ class SeleniumUtil:
 class ManpaUtil:
 
     @staticmethod
-    def sleepyZeroToMax(start, shortMiddleLong):
+    def sleepyZeroToMax(start, waitType):
         i = start
         while True:
             yield i
             if i >= sys.maxsize:
                 raise ValueError("value too large")
-            ManpaUtil.waitRandomTime(shortMiddleLong)
+            ManpaUtil.waitRandomTime(waitType)
             i += 1
 
     @staticmethod
@@ -131,14 +131,14 @@ class ManpaUtil:
             return None
 
     @staticmethod
-    def waitRandomTime(shortMiddleLong):
-        if shortMiddleLong == "1":
+    def waitRandomTime(waitType):
+        if waitType == "1":
             time.sleep(1)
-        elif shortMiddleLong == "short":
+        elif waitType == "short":
             time.sleep(random.randrange(1, 5))
-        elif shortMiddleLong == "middle":
+        elif waitType == "middle":
             time.sleep(random.randrange(5, 10))
-        elif shortMiddleLong == "long":
+        elif waitType == "long":
             time.sleep(random.randrange(10, 30))
         else:
             assert False

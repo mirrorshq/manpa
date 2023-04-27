@@ -312,7 +312,7 @@ class ManpaSeleniumWebDriver:
                 assert self._curTabIndex == len(self.__getWindowHandles()) - 2
                 self._driver.switch_to.window(self.__getWindowHandles()[-1])                  # browser's auto-switching-to-new-tab is not synced to selenium, so we need to switch manually
                 if self._driver.execute_script("return document.readyState") == "complete":   # FIXME: there's a little chance that the new tab is auto-closed before this line, what to do?
-                    time.sleep(1)
+                    ManpaUtil().waitRandomTime("1")
                     if self._curTabIndex < len(self.__getWindowHandles()) - 1:
                         assert self._curTabIndex == len(self.__getWindowHandles()) - 2
                         assert self._driver.execute_script("return document.readyState") == "complete"
