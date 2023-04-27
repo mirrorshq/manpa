@@ -95,7 +95,10 @@ class Manpa:
         self._downloaderList = []           # can be modified by client object
         self._intercepted = False           # can be modified by client object
 
+        self._warnCallback = None
+
     def dispose(self):
+        self._warnCallback = None
         self._intercepted = None
         self._downloaderList = None
         self._seleniumClientList = None
@@ -122,6 +125,9 @@ class Manpa:
 
     def __exit__(self, type, value, traceback):
         self.dispose()
+
+    def set_warning_callback(self, warning_callback):
+        self._warnCallback = warning_callback
 
     def has_been_intercepted(self):
         return self._intercepted
