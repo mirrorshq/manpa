@@ -100,8 +100,8 @@ class ManpaUtil:
         i = start
         while True:
             yield i
-            if i == sys.maxsize:
-                raise ValueError("Value too large")
+            if i >= sys.maxsize:
+                raise ValueError("value too large")
             ManpaUtil.waitRandomTime(shortMiddleLong)
             i += 1
 
@@ -132,8 +132,10 @@ class ManpaUtil:
 
     @staticmethod
     def waitRandomTime(shortMiddleLong):
-        if shortMiddleLong == "short":
+        if shortMiddleLong == "1":
             time.sleep(1)
+        elif shortMiddleLong == "short":
+            time.sleep(random.randrange(1, 5))
         elif shortMiddleLong == "middle":
             time.sleep(random.randrange(5, 10))
         elif shortMiddleLong == "long":
