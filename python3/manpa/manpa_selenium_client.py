@@ -84,7 +84,7 @@ class ManpaSeleniumWebDriver:
             self._driver.get("chrome://downloads/")
             i = 1
             while self._driver.execute_script("return %s" % (downloadManagerSelector)) is None:
-                if i > 3 and self._parent._warnCallback is not None:
+                if i > 1 and self._parent._warnCallback is not None:
                     self._parent._warnCallback("Download tab has been loading for %d seconds." % (i))
                 time.sleep(1)
                 i += 1
@@ -112,16 +112,16 @@ class ManpaSeleniumWebDriver:
             self._parent = None
 
     def open_page(self, url):
-        i = 0
+        i = 1
         while True:
             try:
                 self.__get(url)
                 self.__pageLoadPostProcess()
                 break
-            except InternalWebDriverRecoverableError:
+            except InternalWebDriverRecoverableError as e:
+                if self._parent._warnCallback is not None:
+                    self._parent._warnCallback("Load URL \"%s\" failed %d time(s) for reason %s." % (url, i, e.msg))
                 ManpaUtil.waitRandomTime()
-                if i > 10:
-                    print("debug: %d, %s, %s" % (i, InternalWebDriverRecoverableError.msg, url))
                 i += 1
 
     def open_page_in_new_tab(self, url):
@@ -136,23 +136,33 @@ class ManpaSeleniumWebDriver:
         self._curTabIndex = len(self.__getWindowHandles()) - 1
 
         # load page
+        i = 1
         while True:
             try:
                 self.__get(url)
                 self.__pageLoadPostProcess()
                 break
-            except InternalWebDriverRecoverableError:
+            except InternalWebDriverRecoverableError as e:
+                if self._parent._warnCallback is not None:
+                    self._parent._warnCallback("Load URL \"%s\" in tab %d failed %d time(s) for reason %s." % (url, self._curTabIndex, i, e.msg))
                 ManpaUtil.waitRandomTime()
+                i += 1
 
     def click_for_page(self, elem):
         self._click(elem)
+
+        # post process, reload if neccessary
+        i = 1
         while True:
             try:
                 self.__pageLoadPostProcess()
                 break
-            except InternalWebDriverRecoverableError:
+            except InternalWebDriverRecoverableError as e:
+                if self._parent._warnCallback is not None:
+                    self._parent._warnCallback("Load URL \"%s\" by clicking failed %d time(s) for reason %s." % (self._driver.current_url, i, e.msg))
                 ManpaUtil.waitRandomTime()
                 self._driver.refresh()
+                i += 1
 
     def click_for_page_in_new_tab(self, elem):
         assert self._curTabIndex == len(self.__getWindowHandles()) - 1        # we must be viewing the last tab
@@ -167,13 +177,17 @@ class ManpaSeleniumWebDriver:
         self._curTabIndex = len(self.__getWindowHandles()) - 1
 
         # post process, reload page if neccessary
+        i = 1
         while True:
             try:
                 self.__pageLoadPostProcess()
                 break
             except InternalWebDriverRecoverableError:
+                if self._parent._warnCallback is not None:
+                    self._parent._warnCallback("Load URL \"%s\" in tab %d by clicking failed %d time(s) for reason %s." % (self._driver.current_url, self._curTabIndex, i, e.msg))
                 ManpaUtil.waitRandomTime()
                 self._driver.refresh()
+                i += 1
 
     def click_for_download_information_or_downloaded_file(self, elem):
         self._click(elem)
@@ -182,7 +196,7 @@ class ManpaSeleniumWebDriver:
     def click_for_downloaded_file(self, elem):
         self._click(elem)
 
-        # chromium may keep downloading a file forever, at least on version 111.0.5563.110, so we can only rely on external downloader
+        # FIXME: chromium may keep downloading a file forever, at least on version 111.0.5563.110, so we can only rely on external downloader
         ret = self.__waitForDownloadUrlOrFile(bAcceptUrl=True)
         if ret[0]:
             fullfn = os.path.join(self._parent._tmpDownloadDir, ret[2])
