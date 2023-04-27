@@ -336,9 +336,16 @@ class ManpaSeleniumWebDriver:
         # get information from download tab
         # FIMXE: should assert that there's only one download item
         self._driver.switch_to.window(self.__getWindowHandles()[0])
-        time.sleep(1)                                                   # strange, download page should be already prepared
+        if True:
+            i = 0
+            while self._driver.execute_script("return %s" % (downloadFileSelector)) is None:
+                if i >= 0 and self._parent._warnCallback is not None:
+                    self._parent._warnCallback("Download item has not appeared for %d seconds." % (i))
+                time.sleep(1)
+                i += 1
         url = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').href" % (downloadFileSelector))
         filename = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').text" % (downloadFileSelector))
+
         while True:
             if bAcceptUrl:
                 # cancel download, delete download item
@@ -349,10 +356,18 @@ class ManpaSeleniumWebDriver:
                     except selenium.common.exceptions.ElementNotInteractableException:
                         # download finished before click, so the cancel button is not valid when clicking
                         break
-                    time.sleep(1)
-                    assert len(os.listdir(self._parent._tmpDownloadDir)) == 0   # download directory is empty
+
+                    # wait for canceling to finish
+                    i = 0
+                    while len(os.listdir(self._parent._tmpDownloadDir)) > 0:
+                        if i >= 1 and self._parent._warnCallback is not None:
+                            self._parent._warnCallback("Download has not been cancelled for %d seconds." % (i))
+                        time.sleep(1)
+                        i += 1
+
                     ret = (True, url, filename)
                     break
+
                 if ret is not None:
                     break
 
@@ -365,7 +380,7 @@ class ManpaSeleniumWebDriver:
                 i = 0
                 while os.path.exists(downloadTmpFullfn):
                     if i >= 10 and self._parent._warnCallback is not None:
-                        self._parent._warnCallback("Renaming not finished after download item state change for %d seconds" % (i + 1))
+                        self._parent._warnCallback("Renaming not finished after download item state change for %d seconds." % (i))
                     time.sleep(1)
                     i += 1
 
