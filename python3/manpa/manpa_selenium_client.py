@@ -242,7 +242,7 @@ class ManpaSeleniumWebDriver:
         try:
             if not SeleniumUtil.isElementCompletelyInViewport(self._driver, elem):
                 SeleniumUtil.moveElementToCenterOfViewPort(self._driver, elem)
-                ManpaUtil.waitRandomTime()
+                ManpaUtil.waitRandomTime("middle")
             elem.click()
         except selenium.common.exceptions.ElementClickInterceptedException:
             self._parent._intercepted = True
@@ -292,7 +292,7 @@ class ManpaSeleniumWebDriver:
                 raise InternalWebDriverOtherError(tlist[0].text)
 
         # in fact you'll never be sure that the page is really loaded, so we do an extra wait
-        ManpaUtil.waitRandomTime()
+        ManpaUtil.waitRandomTime("middle")
 
     def __waitForDownloadUrlOrFile(self, bAcceptUrl):
         assert self._curTabIndex == len(self.__getWindowHandles()) - 1        # we must be viewing the last tab
