@@ -122,7 +122,7 @@ class ManpaSeleniumWebDriver:
                 break
             except InternalWebDriverRecoverableError as e:
                 if self._parent._warnCallback is not None:
-                    self._parent._warnCallback("Load URL \"%s\" failed %d time(s) for reason %s." % (url, i, e.msg))
+                    self._parent._warnCallback("Load URL \"%s\" failed %d time(s) for reason %s." % (url, i, str(e)))
 
     def open_page_in_new_tab(self, url):
         assert self._curTabIndex == len(self.__getWindowHandles()) - 1    # we must be viewing the last tab
@@ -143,7 +143,7 @@ class ManpaSeleniumWebDriver:
                 break
             except InternalWebDriverRecoverableError as e:
                 if self._parent._warnCallback is not None:
-                    self._parent._warnCallback("Load URL \"%s\" in tab %d failed %d time(s) for reason %s." % (url, self._curTabIndex, i, e.msg))
+                    self._parent._warnCallback("Load URL \"%s\" in tab %d failed %d time(s) for reason %s." % (url, self._curTabIndex, i, str(e)))
 
     def click_for_page(self, elem):
         self._click(elem)
@@ -157,7 +157,7 @@ class ManpaSeleniumWebDriver:
                 break
             except InternalWebDriverRecoverableError as e:
                 if self._parent._warnCallback is not None:
-                    self._parent._warnCallback("Load URL \"%s\" by clicking failed %d time(s) for reason %s." % (self._driver.current_url, i, e.msg))
+                    self._parent._warnCallback("Load URL \"%s\" by clicking failed %d time(s) for reason %s." % (self._driver.current_url, i, str(e)))
 
     def click_for_page_in_new_tab(self, elem):
         assert self._curTabIndex == len(self.__getWindowHandles()) - 1        # we must be viewing the last tab
@@ -180,7 +180,7 @@ class ManpaSeleniumWebDriver:
                 break
             except InternalWebDriverRecoverableError as e:
                 if self._parent._warnCallback is not None:
-                    self._parent._warnCallback("Load URL \"%s\" in tab %d by clicking failed %d time(s) for reason %s." % (self._driver.current_url, self._curTabIndex, i, e.msg))
+                    self._parent._warnCallback("Load URL \"%s\" in tab %d by clicking failed %d time(s) for reason %s." % (self._driver.current_url, self._curTabIndex, i, str(e)))
 
     def click_for_download_information_or_downloaded_file(self, elem):
         self._click(elem)
