@@ -95,6 +95,16 @@ class SeleniumUtil:
 class ManpaUtil:
 
     @staticmethod
+    def sleepyZeroToMax(start, shortMiddleLong):
+        i = start
+        while True:
+            yield i
+            if i == sys.maxsize:
+                raise ValueException("Value too large")
+            ManpaUtil.waitRandomTime(shortMiddleLong)
+            i += 1
+
+    @staticmethod
     def forceDelete(path):
         if os.path.islink(path):
             os.remove(path)
@@ -120,11 +130,15 @@ class ManpaUtil:
             return None
 
     @staticmethod
-    def waitRandomTime(bLong=False):
-        if bLong:
+    def waitRandomTime(shortMiddleLong):
+        if shortMiddleLong == "short":
+            time.sleep(1)
+        elif shortMiddleLong == "middle":
             time.sleep(random.randrange(5, 10))
-        else:
+        elif shortMiddleLong == "long":
             time.sleep(random.randrange(10, 30))
+        else:
+            assert False
 
     @staticmethod
     def createVideoRecordProcess(width, height, colordepth, displayNumber, outputFile):

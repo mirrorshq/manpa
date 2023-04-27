@@ -86,12 +86,11 @@ class ManpaSeleniumWebDriver:
             # open download tab
             # FIMXE: should assert that there's no download item
             self._driver.get("chrome://downloads/")
-            i = 0
-            while self._driver.execute_script("return %s" % (downloadManagerSelector)) is None:
+            for i in ManpaUtil.sleepyZeroToMax(0, "short"):
+                if self._driver.execute_script("return %s" % (downloadManagerSelector)) is not None:
+                    break
                 if i >= 1 and self._parent._warnCallback is not None:
                     self._parent._warnCallback("Download tab has been loading for %d seconds." % (i))
-                time.sleep(1)
-                i += 1
 
             # open main tab
             self._driver.execute_script("window.open()")
@@ -116,8 +115,7 @@ class ManpaSeleniumWebDriver:
             self._parent = None
 
     def open_page(self, url):
-        i = 1
-        while True:
+        for i in ManpaUtil.sleepyZeroToMax(0, "middle"):
             try:
                 self.__get(url)
                 self.__pageLoadPostProcess()
@@ -125,8 +123,6 @@ class ManpaSeleniumWebDriver:
             except InternalWebDriverRecoverableError as e:
                 if self._parent._warnCallback is not None:
                     self._parent._warnCallback("Load URL \"%s\" failed %d time(s) for reason %s." % (url, i, e.msg))
-                ManpaUtil.waitRandomTime()
-                i += 1
 
     def open_page_in_new_tab(self, url):
         assert self._curTabIndex == len(self.__getWindowHandles()) - 1    # we must be viewing the last tab
@@ -140,8 +136,7 @@ class ManpaSeleniumWebDriver:
         self._curTabIndex = len(self.__getWindowHandles()) - 1
 
         # load page
-        i = 1
-        while True:
+        for i in ManpaUtil.sleepyZeroToMax(1, "middle"):
             try:
                 self.__get(url)
                 self.__pageLoadPostProcess()
@@ -149,24 +144,20 @@ class ManpaSeleniumWebDriver:
             except InternalWebDriverRecoverableError as e:
                 if self._parent._warnCallback is not None:
                     self._parent._warnCallback("Load URL \"%s\" in tab %d failed %d time(s) for reason %s." % (url, self._curTabIndex, i, e.msg))
-                ManpaUtil.waitRandomTime()
-                i += 1
 
     def click_for_page(self, elem):
         self._click(elem)
 
         # post process, reload if neccessary
-        i = 1
-        while True:
+        for i in ManpaUtil.sleepyZeroToMax(1, "middle"):
             try:
+                if i > 1:
+                    self._driver.refresh()
                 self.__pageLoadPostProcess()
                 break
             except InternalWebDriverRecoverableError as e:
                 if self._parent._warnCallback is not None:
                     self._parent._warnCallback("Load URL \"%s\" by clicking failed %d time(s) for reason %s." % (self._driver.current_url, i, e.msg))
-                ManpaUtil.waitRandomTime()
-                self._driver.refresh()
-                i += 1
 
     def click_for_page_in_new_tab(self, elem):
         assert self._curTabIndex == len(self.__getWindowHandles()) - 1        # we must be viewing the last tab
@@ -181,17 +172,15 @@ class ManpaSeleniumWebDriver:
         self._curTabIndex = len(self.__getWindowHandles()) - 1
 
         # post process, reload page if neccessary
-        i = 1
-        while True:
+        for i in ManpaUtil.sleepyZeroToMax(1, "middle"):
             try:
+                if i > 1:
+                    self._driver.refresh()
                 self.__pageLoadPostProcess()
                 break
             except InternalWebDriverRecoverableError:
                 if self._parent._warnCallback is not None:
                     self._parent._warnCallback("Load URL \"%s\" in tab %d by clicking failed %d time(s) for reason %s." % (self._driver.current_url, self._curTabIndex, i, e.msg))
-                ManpaUtil.waitRandomTime()
-                self._driver.refresh()
-                i += 1
 
     def click_for_download_information_or_downloaded_file(self, elem):
         self._click(elem)
@@ -277,15 +266,12 @@ class ManpaSeleniumWebDriver:
 
     def __pageLoadPostProcess(self):
         # wait for that the page is really loaded
-        i = 0
-        while True:
+        for i in ManpaUtil.sleepyZeroToMax(0, "short"):
             s = self._driver.execute_script("return document.readyState")
             if s == "complete":
                 break
             if i >= 3600 and i % 60 == 0 and self._parent._warnCallback is not None:
                 self._parent._warnCallback("Document has not been ready (current readyState: %s) for URL \"%s\" for %d seconds." % (s, self._driver.current_url, i))
-            time.sleep(1)
-            i += 1
 
         # process errors
         tlist = self._driver.find_elements(by=By.XPATH, value=".//div[@class='error-code']")
@@ -315,8 +301,7 @@ class ManpaSeleniumWebDriver:
         ret = None
 
         # wait for download to start
-        i = 0
-        while True:
+        for i in ManpaUtil.sleepyZeroToMax(0, "short"):
             # wait file appears in download dir
             if len(os.listdir(self._parent._tmpDownloadDir)) > 0:
                 break
@@ -335,19 +320,15 @@ class ManpaSeleniumWebDriver:
 
             if i >= 10 and self._parent._warnCallback is not None:
                 self._parent._warnCallback("Download has not been started for %d seconds." % (i))
-            time.sleep(1)
-            i += 1
 
         # get information from download tab
         # FIMXE: should assert that there's only one download item
         self._driver.switch_to.window(self.__getWindowHandles()[0])
-        if True:
-            i = 0
-            while self._driver.execute_script("return %s" % (downloadFileSelector)) is None:
-                if i >= 0 and self._parent._warnCallback is not None:
-                    self._parent._warnCallback("Download item has not appeared for %d seconds." % (i))
-                time.sleep(1)
-                i += 1
+        for i in ManpaUtil.sleepyZeroToMax(0, "short"):
+            if self._driver.execute_script("return %s" % (downloadFileSelector)) is not None:
+                break
+            if i >= 0 and self._parent._warnCallback is not None:
+                self._parent._warnCallback("Download item has not appeared for %d seconds." % (i))
         url = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').href" % (downloadFileSelector))
         filename = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').text" % (downloadFileSelector))
 
@@ -362,12 +343,11 @@ class ManpaSeleniumWebDriver:
                     break
 
                 # wait for canceling to finish
-                i = 0
-                while len(os.listdir(self._parent._tmpDownloadDir)) > 0:
+                for i in ManpaUtil.sleepyZeroToMax(0, "short"):
+                    if len(os.listdir(self._parent._tmpDownloadDir)) == 0:
+                        break
                     if i >= 1 and self._parent._warnCallback is not None:
                         self._parent._warnCallback("Downloading (%s) has not been cancelled for %d seconds." % (url, i))
-                    time.sleep(1)
-                    i += 1
 
                 ret = (True, url, filename)
                 break
@@ -378,20 +358,18 @@ class ManpaSeleniumWebDriver:
             downloadTmpFullfn = fullfn + ".crdownload"
 
             # wait download to be finished
-            i = 0
-            while self._driver.execute_script("return %s.shadowRoot.querySelector('a[id=\"show\"]')" % (downloadFileSelector)) is None:
+            for i in ManpaUtil.sleepyZeroToMax(0, "short"):
+                if self._driver.execute_script("return %s.shadowRoot.querySelector('a[id=\"show\"]')" % (downloadFileSelector)) is not None:
+                    break
                 if i >= 3600 and i % 60 == 0 and self._parent._warnCallback is not None:
                     self._parent._warnCallback("Downloading (%s) has not been finished for %d seconds." % (url, i))
-                time.sleep(1)
-                i += 1
 
             # renaming may not finish when the download item changes to complete state (we have encountered a 7 seconds delay)
-            i = 0
-            while os.path.exists(downloadTmpFullfn):
+            for i in ManpaUtil.sleepyZeroToMax(0, "short"):
+                if not os.path.exists(downloadTmpFullfn):
+                    break
                 if i >= 10 and self._parent._warnCallback is not None:
                     self._parent._warnCallback("Renaming not finished after download state change for %d seconds." % (i))
-                time.sleep(1)
-                i += 1
 
             assert os.path.exists(fullfn)
             assert len(os.listdir(self._parent._tmpDownloadDir)) == 1
