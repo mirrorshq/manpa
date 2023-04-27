@@ -346,55 +346,56 @@ class ManpaSeleniumWebDriver:
         url = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').href" % (downloadFileSelector))
         filename = self._driver.execute_script("return %s.shadowRoot.querySelector('div#content  #file-link').text" % (downloadFileSelector))
 
-        while True:
-            if bAcceptUrl:
-                # cancel download, delete download item
-                cancelLink = self._driver.execute_script("return %s.shadowRoot.querySelector('cr-button[focus-type=\"cancel\"]')" % (downloadFileSelector))
-                while cancelLink is not None:
-                    try:
-                        cancelLink.click()
-                    except selenium.common.exceptions.ElementNotInteractableException:
-                        # download finished before click, so the cancel button is not valid when clicking
-                        break
-
-                    # wait for canceling to finish
-                    i = 0
-                    while len(os.listdir(self._parent._tmpDownloadDir)) > 0:
-                        if i >= 1 and self._parent._warnCallback is not None:
-                            self._parent._warnCallback("Download has not been cancelled for %d seconds." % (i))
-                        time.sleep(1)
-                        i += 1
-
-                    ret = (True, url, filename)
+        # get url, cancel download, delete download item
+        if bAcceptUrl:
+            cancelLink = self._driver.execute_script("return %s.shadowRoot.querySelector('cr-button[focus-type=\"cancel\"]')" % (downloadFileSelector))
+            while cancelLink is not None:
+                try:
+                    cancelLink.click()
+                except selenium.common.exceptions.ElementNotInteractableException:
+                    # download finished before click, so the cancel button is not valid when clicking
                     break
 
-                if ret is not None:
-                    break
-
-            # or, get the already downloaded file
-            if self._driver.execute_script("return %s.shadowRoot.querySelector('a[id=\"show\"]')" % (downloadFileSelector)) is not None:
-                fullfn = os.path.join(self._parent._tmpDownloadDir, filename)
-                downloadTmpFullfn = fullfn + ".crdownload"
-
-                # renaming may not finish when the download item changes to complete state (we have encountered a 7 seconds delay)
+                # wait for canceling to finish
                 i = 0
-                while os.path.exists(downloadTmpFullfn):
-                    if i >= 10 and self._parent._warnCallback is not None:
-                        self._parent._warnCallback("Renaming not finished after download item state change for %d seconds." % (i))
+                while len(os.listdir(self._parent._tmpDownloadDir)) > 0:
+                    if i >= 1 and self._parent._warnCallback is not None:
+                        self._parent._warnCallback("Downloading (%s) has not been cancelled for %d seconds." % (url, i))
                     time.sleep(1)
                     i += 1
 
-                assert os.path.exists(fullfn)
-                assert len(os.listdir(self._parent._tmpDownloadDir)) == 1
-
-                ret = (False, fullfn)
+                ret = (True, url, filename)
                 break
 
-            time.sleep(1)
+        # or, get the already downloaded file
+        if ret is None:
+            fullfn = os.path.join(self._parent._tmpDownloadDir, filename)
+            downloadTmpFullfn = fullfn + ".crdownload"
+
+            # wait download to be finished
+            i = 0
+            while self._driver.execute_script("return %s.shadowRoot.querySelector('a[id=\"show\"]')" % (downloadFileSelector)) is None:
+                if i >= 3600 and i % 60 == 0 and self._parent._warnCallback is not None:
+                    self._parent._warnCallback("Downloading (%s) has not been finished for %d seconds." % (url, i))
+                time.sleep(1)
+                i += 1
+
+            # renaming may not finish when the download item changes to complete state (we have encountered a 7 seconds delay)
+            i = 0
+            while os.path.exists(downloadTmpFullfn):
+                if i >= 10 and self._parent._warnCallback is not None:
+                    self._parent._warnCallback("Renaming not finished after download state change for %d seconds." % (i))
+                time.sleep(1)
+                i += 1
+
+            assert os.path.exists(fullfn)
+            assert len(os.listdir(self._parent._tmpDownloadDir)) == 1
+
+            ret = (False, fullfn)
+            break
 
         # remove download item
         self._driver.execute_script("%s.shadowRoot.querySelector('cr-icon-button[id=\"remove\"]').click()" % (downloadFileSelector))
-        time.sleep(1)
 
         # close the not-auto-closed tab opened by some <a> tags, maybe due to download fail, maybe due to other reasons
         if self._curTabIndex < len(self.__getWindowHandles()) - 1:
