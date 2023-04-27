@@ -133,16 +133,14 @@ class ManpaDownloader:
         if ua is not None:
             cmdlist += ["-U", ua]
         cmdlist += ["--quiet", "-O", downloadingFullfn, url]
-        i = 1
-        while True:
+
+        for i in ManpaUtil.sleepyZeroToMax(1, "long"):
             try:
                 subprocess.check_call(cmdlist, env=envDict)
                 break
             except subprocess.CalledProcessError:
                 if self._parent._warnCallback is not None:
                     self._parent._warnCallback("Download file from \"%s\" failed for the %d time." % (url, i))
-                time.sleep(random.randint(10, 60))
-                i += 1
 
         if using_tmpfile:
             os.rename(downloadingFullfn, targetFullfn)
