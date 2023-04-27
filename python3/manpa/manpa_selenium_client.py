@@ -77,7 +77,7 @@ class ManpaSeleniumWebDriver:
 
             # select chromium capabilities
             caps = selenium.webdriver.DesiredCapabilities().CHROME
-            caps["pageLoadStrategy"] = "none"           # do not wait in selenium, so that we can inspect all delays because they are all in the code of ourself
+            # caps["pageLoadStrategy"] = "none"           # do not wait in selenium, so that we can inspect all delays because they are all in the code of ourself
 
             # create webdriver object
             options.add_experimental_option("prefs", prefs)
