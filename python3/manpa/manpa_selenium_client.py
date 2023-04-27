@@ -76,7 +76,7 @@ class ManpaSeleniumWebDriver:
                 })
 
             # select chromium capabilities
-            caps = DesiredCapabilities().CHROME
+            caps = selenium.webdriver.DesiredCapabilities().CHROME
             caps["pageLoadStrategy"] = "none"           # do not wait in selenium, so that we can inspect all delays because they are all in the code of ourself
 
             # create webdriver object
@@ -178,7 +178,7 @@ class ManpaSeleniumWebDriver:
                     self._driver.refresh()
                 self.__pageLoadPostProcess()
                 break
-            except InternalWebDriverRecoverableError:
+            except InternalWebDriverRecoverableError as e:
                 if self._parent._warnCallback is not None:
                     self._parent._warnCallback("Load URL \"%s\" in tab %d by clicking failed %d time(s) for reason %s." % (self._driver.current_url, self._curTabIndex, i, e.msg))
 
@@ -375,7 +375,6 @@ class ManpaSeleniumWebDriver:
             assert len(os.listdir(self._parent._tmpDownloadDir)) == 1
 
             ret = (False, fullfn)
-            break
 
         # remove download item
         self._driver.execute_script("%s.shadowRoot.querySelector('cr-icon-button[id=\"remove\"]').click()" % (downloadFileSelector))

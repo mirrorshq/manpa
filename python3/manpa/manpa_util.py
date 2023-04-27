@@ -25,6 +25,7 @@
 
 
 import os
+import sys
 import time
 import shutil
 import random
@@ -100,7 +101,7 @@ class ManpaUtil:
         while True:
             yield i
             if i == sys.maxsize:
-                raise ValueException("Value too large")
+                raise ValueError("Value too large")
             ManpaUtil.waitRandomTime(shortMiddleLong)
             i += 1
 
