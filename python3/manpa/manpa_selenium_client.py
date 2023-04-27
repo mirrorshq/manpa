@@ -314,7 +314,7 @@ class ManpaSeleniumWebDriver:
                         assert self._driver.execute_script("return document.readyState") == "complete"
                         self._driver.refresh()
 
-            if i >= 30:
+            if i >= 10:
                 self._parent._warnCallback("Download has not been started for %d seconds." % (i))
 
         # get information from download tab
