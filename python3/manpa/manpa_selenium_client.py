@@ -163,8 +163,13 @@ class ManpaSeleniumWebDriver:
         self._click(elem)
 
         # after click, it may need some time for the new tab to be opened (for example the <a> tag is backed by javascript)
-        while self._curTabIndex == len(self.__getWindowHandles()) - 1:
-            time.sleep(1)
+        for i in ManpaUtil.sleepyZeroToMax(0, "1"):
+            if self._curTabIndex != len(self.__getWindowHandles()) - 1:
+                break
+            if i >= 1:
+                self._parent._warnCallback("New tab does not appear after clicking for %d seconds." % (i))
+
+        # change current tab index
         assert self._curTabIndex == len(self.__getWindowHandles()) - 2
         self._curTabIndex = len(self.__getWindowHandles()) - 1
 
@@ -400,7 +405,7 @@ class ManpaSeleniumWebDriver:
                 # don't know why this happens even after STFW, maybe it is a chromium bug at least on version 111.0.5563.110
                 if "disconnected: received Inspector.detached event" in e.msg:
                     self._parent._warnCallback("Inspector.detached event received when getting window handles.")
-                    time.sleep(1)
+                    ManpaUtil.waitRandomTime("1")
                     continue
                 raise
 
