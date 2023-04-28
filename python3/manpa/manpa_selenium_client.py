@@ -87,7 +87,7 @@ class ManpaSeleniumWebDriver:
             # FIMXE: should assert that there's no download item
             self._driver.get("chrome://downloads/")
             for i in ManpaUtil.sleepyZeroToMax(0, "1"):
-                if self._driver.execute_script("return %s" % (downloadManagerSelector)) is not None:
+                if self.__getByJsSelector(downloadManagerSelector) is not None:
                     break
                 if i >= 1:
                     self._parent._warnCallback("Download tab has been loading for %d seconds." % (i))
@@ -320,25 +320,25 @@ class ManpaSeleniumWebDriver:
         # switch to download tab
         self._driver.switch_to.window(self.__getWindowHandles()[0])
         for i in ManpaUtil.sleepyZeroToMax(0, "1"):
-            if self._driver.execute_script("return %s" % (downloadListSelector)) is not None:
+            if self.__getByJsSelector(downloadListSelector) is not None:
                 break
             if i >= 0:
                 self._parent._warnCallback("Download item has not appeared for %d seconds." % (i))
 
         # get information from download tab
         # FIMXE: should assert that there's only one download item
-        url = self._driver.execute_script("return %s.href" % (downloadItemSelector))
-        filename = self._driver.execute_script("return %s.text" % (downloadItemSelector))
+        url = self.__getByJsSelector("%s.href" % (downloadItemSelector))
+        filename = self.__getByJsSelector("%s.text" % (downloadItemSelector))
 
         # get url, cancel download, delete download item
         if bAcceptUrl:
-            cancelLink = self._driver.execute_script("return %s" % (downloadCancelButtonSelector))
+            cancelLink = self.__getByJsSelector(downloadCancelButtonSelector)
             while cancelLink is not None:
                 try:
                     cancelLink.click()
                 except selenium.common.exceptions.ElementNotInteractableException:
                     # download finished before click, so the cancel button is not valid when clicking
-                    assert self._driver.execute_script("return %s" % (downloadCancelButtonSelector)) is None
+                    assert self.__getByJsSelector(downloadCancelButtonSelector) is None
                     break
 
                 # wait for canceling to finish
@@ -358,7 +358,7 @@ class ManpaSeleniumWebDriver:
 
             # wait download to be finished
             for i in ManpaUtil.sleepyZeroToMax(0, "1"):
-                if self._driver.execute_script("return %s" % (downloadShowInFolderLinkSelector)) is not None:
+                if self.__getByJsSelector(downloadShowInFolderLinkSelector) is not None:
                     break
                 if i >= 3600 and i % 60 == 0:
                     self._parent._warnCallback("Downloading (%s) has not been finished for %d seconds." % (url, i))
@@ -403,6 +403,9 @@ class ManpaSeleniumWebDriver:
                     time.sleep(1)
                     continue
                 raise
+
+    def __getByJsSelector(self, selector):
+        return self._driver.execute_script("return %s" % (selector))
 
     def __getattr__(self, attr):
         if attr in ["get", "switch_to", "window_handles"]:
