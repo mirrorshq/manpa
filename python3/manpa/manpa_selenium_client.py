@@ -25,7 +25,6 @@
 
 
 import os
-import time
 import selenium
 import selenium.webdriver
 from selenium.webdriver.common.by import By
@@ -335,15 +334,18 @@ class ManpaSeleniumWebDriver:
         url = self.__getByJsSelector("%s.href" % (downloadItemSelector))
         filename = self.__getByJsSelector("%s.text" % (downloadItemSelector))
 
-        # get url, cancel download, delete download item
+        # get url: cancel download, delete download item
         if bAcceptUrl:
-            cancelLink = self.__getByJsSelector(downloadCancelButtonSelector)
-            while cancelLink is not None:
-                try:
-                    cancelLink.click()
-                except selenium.common.exceptions.ElementNotInteractableException:
-                    # download finished before click, so the cancel button is not valid when clicking
-                    assert self.__getByJsSelector(downloadCancelButtonSelector) is None
+            for i in ManpaUtil.sleepyZeroToMax(0, "1"):
+                cancelLink = self.__getByJsSelector(downloadCancelButtonSelector)
+                if cancelLink is not None:
+                    try:
+                        cancelLink.click()
+                        break
+                    except selenium.common.exceptions.ElementNotInteractableException:
+                        self._parent._warnCallback("Cancel link in download tab exists but not clickable for %d seconds." % (i))
+                        ManpaUtil.waitRandomTime("1")
+                else:
                     break
 
                 # wait for canceling to finish
