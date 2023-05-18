@@ -335,23 +335,13 @@ class ManpaSeleniumWebDriver:
 
         # get url: cancel download, delete download item
         while bAcceptUrl:
-            # no cancel button from the beginning, network is really fast this time
-            cancelLink = self.__getByJsSelector(downloadCancelButtonSelector)
-            if cancelLink is None:
-                break
-
             # click cancel button
-            for i in ManpaUtil.sleepyZeroToMax(0, "1"):
-                try:
-                    cancelLink.click()
-                    break
-                except selenium.common.exceptions.ElementNotInteractableException:
-                    cancelLink = self.__getByJsSelector(downloadCancelButtonSelector)
-                    if cancelLink is None:
-                        break
-                    self._parent._warnCallback("Cancel link in download tab exists but not clickable for %d seconds." % (i))
-            if cancelLink is None:
+            cancelLink = self.__getByJsSelector(downloadCancelButtonSelector)
+            try:
+                cancelLink.click()
+            except selenium.common.exceptions.ElementNotInteractableException:
                 # download finished before we are able to click the cancel button
+                assert self.__getByJsSelector(downloadShowInFolderLinkSelector) is not None
                 break
 
             # wait for canceling to finish
