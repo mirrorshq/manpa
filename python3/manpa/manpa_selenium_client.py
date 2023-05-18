@@ -335,8 +335,14 @@ class ManpaSeleniumWebDriver:
 
         # get url: cancel download, delete download item
         while bAcceptUrl:
-            # click cancel button
+            # find cancel button
             cancelLink = self.__getByJsSelector(downloadCancelButtonSelector)
+            if cancelLink is None:
+                # download finished, network is fast this time
+                assert self.__getByJsSelector(downloadShowInFolderLinkSelector) is not None
+                break
+
+            # click cancel button
             try:
                 cancelLink.click()
             except selenium.common.exceptions.ElementNotInteractableException:
