@@ -326,8 +326,7 @@ class ManpaSeleniumWebDriver:
         for i in ManpaUtil.sleepyZeroToMax(0, "1"):
             if self.__getByJsSelector(downloadListSelector) is not None:
                 break
-            if i >= 0:
-                self._parent._warnCallback("Download item has not appeared for %d seconds." % (i))
+            self._parent._warnCallback("Download item has not appeared for %d seconds." % (i))
 
         # get information from download tab
         # FIMXE: should assert that there's only one download item
@@ -335,28 +334,35 @@ class ManpaSeleniumWebDriver:
         filename = self.__getByJsSelector("%s.text" % (downloadItemSelector))
 
         # get url: cancel download, delete download item
-        if bAcceptUrl:
-            for i in ManpaUtil.sleepyZeroToMax(0, "1"):
-                cancelLink = self.__getByJsSelector(downloadCancelButtonSelector)
-                if cancelLink is not None:
-                    try:
-                        cancelLink.click()
-                        break
-                    except selenium.common.exceptions.ElementNotInteractableException:
-                        self._parent._warnCallback("Cancel link in download tab exists but not clickable for %d seconds." % (i))
-                        ManpaUtil.waitRandomTime("1")
-                else:
-                    break
-
-                # wait for canceling to finish
-                for i in ManpaUtil.sleepyZeroToMax(0, "1"):
-                    if len(os.listdir(self._parent._tmpDownloadDir)) == 0:
-                        break
-                    if i >= 1:
-                        self._parent._warnCallback("Downloading (%s) has not been cancelled for %d seconds." % (url, i))
-
-                ret = (True, url, filename)
+        while bAcceptUrl:
+            # no cancel button from the beginning, network is really fast this time
+            cancelLink = self.__getByJsSelector(downloadCancelButtonSelector)
+            if cancelLink is None:
                 break
+
+            # click cancel button
+            for i in ManpaUtil.sleepyZeroToMax(0, "1"):
+                try:
+                    cancelLink.click()
+                    break
+                except selenium.common.exceptions.ElementNotInteractableException:
+                    cancelLink = self.__getByJsSelector(downloadCancelButtonSelector)
+                    if cancelLink is None:
+                        break
+                    self._parent._warnCallback("Cancel link in download tab exists but not clickable for %d seconds." % (i))
+            if cancelLink is None:
+                # download finished before we are able to click the cancel button
+                break
+
+            # wait for canceling to finish
+            for i in ManpaUtil.sleepyZeroToMax(0, "1"):
+                if len(os.listdir(self._parent._tmpDownloadDir)) == 0:
+                    break
+                if i >= 1:
+                    self._parent._warnCallback("Downloading (%s) has not been cancelled for %d seconds." % (url, i))
+
+            ret = (True, url, filename)
+            break
 
         # or, get the already downloaded file
         if ret is None:
