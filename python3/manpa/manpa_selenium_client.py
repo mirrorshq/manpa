@@ -347,7 +347,10 @@ class ManpaSeleniumWebDriver:
                 cancelLink.click()
             except selenium.common.exceptions.ElementNotInteractableException:
                 # download finished before we are able to click the cancel button
-                assert self.__getByJsSelector(downloadShowInFolderLinkSelector) is not None
+                for i in ManpaUtil.sleepyZeroToMax(0, "1"):
+                    if self.__getByJsSelector(downloadShowInFolderLinkSelector) is not None:
+                        break
+                    self._parent._warnCallback("Cancel link in download tab exists but not clickable for %d seconds." % (i))
                 break
 
             # wait for canceling to finish
