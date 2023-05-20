@@ -382,6 +382,9 @@ class ManpaSeleniumWebDriver:
                 if i >= 10:
                     self._parent._warnCallback("Renaming not finished after download state change for %d seconds." % (i))
 
+            if not os.path.exists(fullfn):
+                print("debug")
+                print(os.listdir(self._parent._tmpDownloadDir))
             assert os.path.exists(fullfn)
             assert len(os.listdir(self._parent._tmpDownloadDir)) == 1
 
