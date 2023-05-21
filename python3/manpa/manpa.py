@@ -154,5 +154,5 @@ class Manpa:
     def open_selenium_client(self):
         return self.open_webclient("selenium")
 
-    def _defaultWarnCallback(self):
+    def _defaultWarnCallback(self, msg):
         pass
