@@ -393,6 +393,11 @@ class ManpaSeleniumWebDriver:
 
         # remove download item
         self._driver.execute_script("%s.click()" % (downloadRemoveButtonSelector))
+        for i in ManpaUtil.sleepyZeroToMax(0, "1"):
+            if self.__getByJsSelector(downloadItemSelector) is None:
+                break
+            if i >= 1:
+                self._parent._warnCallback("Download item has not disappeared after close for %d seconds." % (i))
 
         # close the not-auto-closed tab opened by some <a> tags, maybe due to download fail, maybe due to other reasons
         if self._curTabIndex < len(self.__getWindowHandles()) - 1:
