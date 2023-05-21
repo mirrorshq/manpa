@@ -475,7 +475,7 @@ class InternalWebDriverOtherError(Exception):
 # we use javascript to select elements in download tab, webdriver.find_element is not valid here because download page uses shadow DOM
 downloadManagerSelector = "document.querySelector('downloads-manager')"
 downloadListSelector = "%s.shadowRoot.querySelector('#downloadsList downloads-item')" % (downloadManagerSelector)
-downloadItemSelector = "%s.shadowRoot.querySelector('div#content #file-link:visible')" % (downloadListSelector)
+downloadItemSelector = "%s.shadowRoot.querySelector('div #content #file-link')" % (downloadListSelector)
 downloadCancelButtonSelector = "%s.shadowRoot.querySelector('cr-button[focus-type=\"cancel\"]:visible')" % (downloadListSelector)
 downloadShowInFolderLinkSelector = "%s.shadowRoot.querySelector('a[id=\"show\"]:visible')" % (downloadListSelector)
 downloadRemoveButtonSelector = "%s.shadowRoot.querySelector('cr-icon-button[id=\"remove\"]:visible')" % (downloadListSelector)
