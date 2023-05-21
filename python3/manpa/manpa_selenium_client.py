@@ -296,7 +296,8 @@ class ManpaSeleniumWebDriver:
 
     def __waitForDownloadUrlOrFile(self, bAcceptUrl):
         assert self._curTabIndex == len(self.__getWindowHandles()) - 1        # we must be viewing the last tab
-        assert len(os.listdir(self._parent._tmpDownloadDir)) == 0               # download directory is empty
+        print(self._parent._tmpDownloadDir)
+        assert len(os.listdir(self._parent._tmpDownloadDir)) == 0             # download directory is empty
 
         ret = None
 
