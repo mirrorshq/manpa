@@ -89,7 +89,7 @@ class ManpaSeleniumWebDriver:
                     break
                 if i >= 1:
                     self._parent._warnCallback("Download tab has been loading for %d seconds." % (i))
-            # assert self.__getByJsSelector(downloadItemSelector) is None                                   # why?
+            assert self.__getByJsSelector(downloadListSelector) is None
 
             # open main tab
             self._driver.execute_script("window.open()")
