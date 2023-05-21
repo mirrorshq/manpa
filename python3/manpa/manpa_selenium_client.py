@@ -183,10 +183,15 @@ class ManpaSeleniumWebDriver:
                 self._parent._warnCallback("Load URL \"%s\" in tab %d by clicking failed %d time(s) for reason %s." % (self._driver.current_url, self._curTabIndex, i, str(e)))
 
     def click_for_download_information_or_downloaded_file(self, elem):
+        self.__assertCheckBeforeDownload()
+
         self._click(elem)
+
         return self.__waitForDownloadUrlOrFile(bAcceptUrl=True)
 
     def click_for_downloaded_file(self, elem):
+        self.__assertCheckBeforeDownload()
+
         self._click(elem)
 
         # FIXME: chromium may keep downloading a file forever, at least on version 111.0.5563.110, so we can only rely on external downloader
@@ -294,10 +299,11 @@ class ManpaSeleniumWebDriver:
         # in fact you'll never be sure that the page is really loaded, so we do an extra wait
         ManpaUtil.waitRandomTime("middle")
 
+    def __assertCheckBeforeDownload(self):
+        assert len(os.listdir(self._parent._tmpDownloadDir)) == 0             # download directory should be empty
+
     def __waitForDownloadUrlOrFile(self, bAcceptUrl):
         assert self._curTabIndex == len(self.__getWindowHandles()) - 1        # we must be viewing the last tab
-        print(self._parent._tmpDownloadDir)
-        assert len(os.listdir(self._parent._tmpDownloadDir)) == 0             # download directory is empty
 
         ret = None
 
