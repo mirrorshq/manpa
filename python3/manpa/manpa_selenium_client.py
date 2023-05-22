@@ -85,11 +85,18 @@ class ManpaSeleniumWebDriver:
             # open download tab
             self._driver.get("chrome://downloads/")
             for i in ManpaUtil.sleepyZeroToMax(0, "1"):
-                if self.__getByJsSelector(downloadManagerSelector) is not None:
+                ret = self._driver.execute_script("return document.querySelectorAll('downloads-manager')")
+                if len(ret) > 0:
+                    # ensure only one download-manager element exists
+                    assert len(ret) == 1
+                    downloadManagerElement = ret[0]
+                    # ensure that no download item already exist
+                    ret = self._driver.execute_script("arguments[0].shadowRoot.querySelectorAll('#downloadsList downloads-item')", downloadManagerElement)
+                    assert len(ret) == 0
+                    # download tab load complete
                     break
                 if i >= 1:
                     self._parent._warnCallback("Download tab has been loading for %d seconds." % (i))
-            assert self.__getByJsSelector(downloadListSelector) is None                                     # ensure that no download item already exist
 
             # open main tab
             self._driver.execute_script("window.open()")
