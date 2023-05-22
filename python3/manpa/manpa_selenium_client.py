@@ -409,7 +409,7 @@ class ManpaSeleniumWebDriver:
         # remove download item
         self.__getDownloadItemElementSubComponent(downloadItemElement, "remove-button").click()
         for i in ManpaUtil.sleepyZeroToMax(0, "1"):
-            if len(self.__getDownloadItemElementList(downloadManagerElement)) == 0:
+            if self.__getDownloadItemElement(downloadManagerElement) is None:
                 break
             if i >= 1:
                 self._parent._warnCallback("Download item has not disappeared after close for %d seconds." % (i))
