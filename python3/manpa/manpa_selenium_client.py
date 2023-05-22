@@ -85,15 +85,9 @@ class ManpaSeleniumWebDriver:
             # open download tab
             self._driver.get("chrome://downloads/")
             for i in ManpaUtil.sleepyZeroToMax(0, "1"):
-                ret = self._driver.execute_script("return document.querySelectorAll('downloads-manager')")
-                if len(ret) > 0:
-                    # ensure only one download-manager element exists
-                    assert len(ret) == 1
-                    downloadManagerElement = ret[0]
-                    # ensure that no download item already exist
-                    ret = self._driver.execute_script("arguments[0].shadowRoot.querySelectorAll('#downloadsList downloads-item')", downloadManagerElement)
-                    assert len(ret) == 0
-                    # download tab load complete
+                downloadManagerElement = self.__getDownloadManagerElement()
+                if downloadManagerElement is not None:
+                    assert len(self.__getDownloadItemElementList(downloadManagerElement, bWithHidden=True)) == 0    # ensure that no download item already exist
                     break
                 if i >= 1:
                     self._parent._warnCallback("Download tab has been loading for %d seconds." % (i))
@@ -337,23 +331,29 @@ class ManpaSeleniumWebDriver:
 
         # switch to download tab
         self._driver.switch_to.window(self.__getWindowHandles()[0])
+        downloadManagerElement = self.__getDownloadManagerElement()
+
+        # get download items
+        downloadItemElementList = None
         for i in ManpaUtil.sleepyZeroToMax(0, "1"):
-            if self.__getByJsSelector(downloadListSelector) is not None:
+            downloadItemElementList = self.__getDownloadItemElementList(downloadManagerElement)
+            if len(downloadItemElementList) > 0:
+                assert len(downloadItemElementList) == 1        # ensure that there's only one download item
                 break
             self._parent._warnCallback("Download item has not appeared for %d seconds." % (i))
 
         # get information from download tab
-        # FIMXE: should assert that there's only one download item
-        url = self.__getByJsSelector("%s.href" % (downloadItemSelector))
-        filename = self.__getByJsSelector("%s.text" % (downloadItemSelector))
+        downloadItemElement = downloadItemElementList[0]
+        url = downloadItemElement.href
+        filename = downloadItemElement.text
 
         # get url: cancel download, delete download item
         while bAcceptUrl:
             # find cancel button
-            cancelLink = self.__getByJsSelector(downloadCancelButtonSelector)
+            cancelLink = self.__getDownloadItemElementSubComponent(downloadItemElement, "cancel-button")
             if cancelLink is None:
                 # download finished, network is fast this time
-                assert self.__getByJsSelector(downloadShowInFolderLinkSelector) is not None
+                assert self.__getDownloadItemElementSubComponent(downloadItemElement, "show-in-folder-link") is not None
                 break
 
             # click cancel button
@@ -362,7 +362,7 @@ class ManpaSeleniumWebDriver:
             except selenium.common.exceptions.ElementNotInteractableException:
                 # download finished before we are able to click the cancel button
                 for i in ManpaUtil.sleepyZeroToMax(0, "1"):
-                    if self.__getByJsSelector(downloadShowInFolderLinkSelector) is not None:
+                    if self.__getDownloadItemElementSubComponent(downloadItemElement, "show-in-folder-link") is not None
                         break
                     self._parent._warnCallback("Cancel link in download tab exists but not clickable for %d seconds." % (i))
                 break
@@ -384,7 +384,7 @@ class ManpaSeleniumWebDriver:
 
             # wait download to be finished
             for i in ManpaUtil.sleepyZeroToMax(0, "1"):
-                if self.__getByJsSelector(downloadShowInFolderLinkSelector) is not None:
+                if self.__getDownloadItemElementSubComponent(downloadItemElement, "show-in-folder-link") is not None
                     break
                 if i >= 3600 and i % 60 == 0:
                     self._parent._warnCallback("Downloading (%s) has not been finished for %d seconds." % (url, i))
@@ -406,9 +406,9 @@ class ManpaSeleniumWebDriver:
             ret = (False, fullfn)
 
         # remove download item
-        self._driver.execute_script("%s.click()" % (downloadRemoveButtonSelector))
+        self.__getDownloadItemElementSubComponent(downloadItemElement, "remove-button").click()
         for i in ManpaUtil.sleepyZeroToMax(0, "1"):
-            if self.__getByJsSelector(downloadItemSelector) is None:
+            if len(self.__getDownloadItemElementList(downloadManagerElement)) == 0:
                 break
             if i >= 1:
                 self._parent._warnCallback("Download item has not disappeared after close for %d seconds." % (i))
@@ -439,8 +439,32 @@ class ManpaSeleniumWebDriver:
                     continue
                 raise
 
-    def __getByJsSelector(self, selector):
-        return self._driver.execute_script("return %s" % (selector))
+    def __getDownloadManagerElement(self):
+        # we use javascript to select elements in download tab, webdriver.find_element is not valid here because download page uses shadow DOM
+        ret = self._driver.execute_script("return document.querySelectorAll('downloads-manager')")
+        if len(ret) > 0:
+            # ensure only one download-manager element exists
+            assert len(ret) == 1
+            return ret[0]
+        else:
+            return None
+
+    def __getDownloadItemElementList(self, downloadManagerElement, bWithHidden=False):
+        ret = self._driver.execute_script("arguments[0].shadowRoot.querySelectorAll('#downloadsList downloads-item')", downloadManagerElement)
+        if not bWithHidden:
+            # FIXME
+            pass
+        return ret
+
+    def __getDownloadItemElementSubComponent(self, downloadItemElement, componentType):
+        if componentType == "cancel-button":
+            return self._driver.execute_script("return arguments[0].shadowRoot.querySelector('cr-button[focus-type=\"cancel\"]')", downloadItemElement)
+        elif componentType == "show-in-folder-link":
+            return self._driver.execute_script("return arguments[0].shadowRoot.querySelector('a[id=\"show\"]')", downloadItemElement)
+        elif componentType == "remove-button":
+            return self._driver.execute_script("return arguments[0].shadowRoot.querySelector('cr-icon-button[id=\"remove\"]')", downloadItemElement)
+        else:
+            assert False
 
     def __getattr__(self, attr):
         if attr in ["get", "switch_to", "window_handles"]:
@@ -477,12 +501,3 @@ class InternalWebDriverRecoverableError(Exception):
 
 class InternalWebDriverOtherError(Exception):
     pass
-
-
-# we use javascript to select elements in download tab, webdriver.find_element is not valid here because download page uses shadow DOM
-downloadManagerSelector = "document.querySelector('downloads-manager')"
-downloadListSelector = "%s.shadowRoot.querySelector('#downloadsList downloads-item')" % (downloadManagerSelector)
-downloadItemSelector = "%s.shadowRoot.querySelector('div#content #file-link')" % (downloadListSelector)
-downloadCancelButtonSelector = "%s.shadowRoot.querySelector('cr-button[focus-type=\"cancel\"]')" % (downloadListSelector)
-downloadShowInFolderLinkSelector = "%s.shadowRoot.querySelector('a[id=\"show\"]')" % (downloadListSelector)
-downloadRemoveButtonSelector = "%s.shadowRoot.querySelector('cr-icon-button[id=\"remove\"]')" % (downloadListSelector)
