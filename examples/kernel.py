@@ -12,8 +12,8 @@ with mp.open_selenium_client() as driver:
         flag = ret[0]
         url = ret[1]
         filename = ret[2]
-        print(flag, url, filename)
+        print(str(flag) + " : " + url + " : " + filename)
     else:
         flag = ret[0]
         fullfn = ret[1]
-        print(flag, fullfn)
+        print(str(flag) + " : " + fullfn)

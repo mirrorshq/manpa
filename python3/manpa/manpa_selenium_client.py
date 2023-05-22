@@ -346,7 +346,7 @@ class ManpaSeleniumWebDriver:
         if True:
             fileLink = self.__getDownloadItemElementSubComponent(downloadItemElement, "file-link")
             url = fileLink.get_attribute("href")
-            filename = fileLink.text
+            filename = self._driver.execute_script("return arguments[0].text", fileLink)                # fileLink.text gives me "", chromium is strange...
 
         # get url: cancel download, delete download item
         while bAcceptUrl:
@@ -471,7 +471,7 @@ class ManpaSeleniumWebDriver:
 
     def __getDownloadItemElementSubComponent(self, downloadItemElement, componentType):
         if componentType == "file-link":
-            return self._driver.execute_script("return arguments[0].shadowRoot.querySelector('div#content #file-link')", downloadItemElement)
+            return self._driver.execute_script("return arguments[0].shadowRoot.querySelector('div#content a#file-link')", downloadItemElement)
         elif componentType == "cancel-button":
             return self._driver.execute_script("return arguments[0].shadowRoot.querySelector('cr-button[focus-type=\"cancel\"]')", downloadItemElement)
         elif componentType == "show-in-folder-link":
