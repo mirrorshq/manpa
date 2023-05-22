@@ -339,7 +339,8 @@ class ManpaSeleniumWebDriver:
             downloadItemElement = self.__getDownloadItemElement(downloadManagerElement)
             if downloadItemElement is not None:
                 break
-            self._parent._warnCallback("Download item has not appeared for %d seconds." % (i))
+            if i >= 1:
+                self._parent._warnCallback("Download item has not appeared for %d seconds." % (i))
 
         # get information from download tab
         url, filename = None, None
