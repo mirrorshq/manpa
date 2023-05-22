@@ -452,8 +452,7 @@ class ManpaSeleniumWebDriver:
     def __getDownloadItemElementList(self, downloadManagerElement, bWithHidden=False):
         ret = self._driver.execute_script("return arguments[0].shadowRoot.querySelectorAll('#downloadsList downloads-item')", downloadManagerElement)
         if not bWithHidden:
-            # FIXME
-            pass
+            ret = [x for x in ret if x.is_displayed()]
         return ret
 
     def __getDownloadItemElementSubComponent(self, downloadItemElement, componentType):
