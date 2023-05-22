@@ -362,7 +362,7 @@ class ManpaSeleniumWebDriver:
             except selenium.common.exceptions.ElementNotInteractableException:
                 # download finished before we are able to click the cancel button
                 for i in ManpaUtil.sleepyZeroToMax(0, "1"):
-                    if self.__getDownloadItemElementSubComponent(downloadItemElement, "show-in-folder-link") is not None
+                    if self.__getDownloadItemElementSubComponent(downloadItemElement, "show-in-folder-link") is not None:
                         break
                     self._parent._warnCallback("Cancel link in download tab exists but not clickable for %d seconds." % (i))
                 break
@@ -384,7 +384,7 @@ class ManpaSeleniumWebDriver:
 
             # wait download to be finished
             for i in ManpaUtil.sleepyZeroToMax(0, "1"):
-                if self.__getDownloadItemElementSubComponent(downloadItemElement, "show-in-folder-link") is not None
+                if self.__getDownloadItemElementSubComponent(downloadItemElement, "show-in-folder-link") is not None:
                     break
                 if i >= 3600 and i % 60 == 0:
                     self._parent._warnCallback("Downloading (%s) has not been finished for %d seconds." % (url, i))
