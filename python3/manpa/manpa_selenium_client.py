@@ -344,7 +344,7 @@ class ManpaSeleniumWebDriver:
 
         # get information from download tab
         downloadItemElement = downloadItemElementList[0]
-        url = downloadItemElement.href
+        url = downloadItemElement.get_attribute("href")
         filename = downloadItemElement.text
 
         # get url: cancel download, delete download item
@@ -450,7 +450,7 @@ class ManpaSeleniumWebDriver:
             return None
 
     def __getDownloadItemElementList(self, downloadManagerElement, bWithHidden=False):
-        ret = self._driver.execute_script("arguments[0].shadowRoot.querySelectorAll('#downloadsList downloads-item')", downloadManagerElement)
+        ret = self._driver.execute_script("return arguments[0].shadowRoot.querySelectorAll('#downloadsList downloads-item')", downloadManagerElement)
         if not bWithHidden:
             # FIXME
             pass
