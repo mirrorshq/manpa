@@ -87,7 +87,7 @@ class ManpaSeleniumWebDriver:
             for i in ManpaUtil.sleepyZeroToMax(0, "1"):
                 downloadManagerElement = self.__getDownloadManagerElement()
                 if downloadManagerElement is not None:
-                    assert len(self.__getDownloadItemElementList(downloadManagerElement, bWithHidden=True)) == 0    # ensure that no download item already exist
+                    assert not self.__hasDownloadItemElement(downloadManagerElement, bWithHidden=True)
                     break
                 if i >= 1:
                     self._parent._warnCallback("Download tab has been loading for %d seconds." % (i))
@@ -334,16 +334,14 @@ class ManpaSeleniumWebDriver:
         downloadManagerElement = self.__getDownloadManagerElement()
 
         # get download items
-        downloadItemElementList = None
+        downloadItemElement = None
         for i in ManpaUtil.sleepyZeroToMax(0, "1"):
-            downloadItemElementList = self.__getDownloadItemElementList(downloadManagerElement)
-            if len(downloadItemElementList) > 0:
-                assert len(downloadItemElementList) == 1        # ensure that there's only one download item
+            downloadItemElement = self.__getDownloadItemElement(downloadManagerElement)
+            if downloadItemElement is not None:
                 break
             self._parent._warnCallback("Download item has not appeared for %d seconds." % (i))
 
         # get information from download tab
-        downloadItemElement = downloadItemElementList[0]
         url = downloadItemElement.get_attribute("href")
         filename = downloadItemElement.text
 
@@ -449,11 +447,24 @@ class ManpaSeleniumWebDriver:
         else:
             return None
 
-    def __getDownloadItemElementList(self, downloadManagerElement, bWithHidden=False):
+    def __hasDownloadItemElement(self, downloadManagerElement, bWithHidden=False):
         ret = self._driver.execute_script("return arguments[0].shadowRoot.querySelectorAll('#downloadsList downloads-item')", downloadManagerElement)
         if not bWithHidden:
             ret = [x for x in ret if x.is_displayed()]
-        return ret
+
+        return len(ret) > 0
+
+    def __getDownloadItemElement(self, downloadManagerElement, bWithHidden=False):
+        ret = self._driver.execute_script("return arguments[0].shadowRoot.querySelectorAll('#downloadsList downloads-item')", downloadManagerElement)
+        if not bWithHidden:
+            ret = [x for x in ret if x.is_displayed()]
+
+        if len(ret) > 0:
+            # ensure only one download-item element exists
+            assert len(ret) == 1
+            return ret[0]
+        else:
+            return None
 
     def __getDownloadItemElementSubComponent(self, downloadItemElement, componentType):
         if componentType == "cancel-button":
