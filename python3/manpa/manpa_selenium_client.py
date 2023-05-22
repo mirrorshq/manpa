@@ -342,8 +342,11 @@ class ManpaSeleniumWebDriver:
             self._parent._warnCallback("Download item has not appeared for %d seconds." % (i))
 
         # get information from download tab
-        url = downloadItemElement.get_attribute("href")
-        filename = downloadItemElement.text
+        url, filename = None, None
+        if True:
+            fileLink = self.__getDownloadItemElementSubComponent(downloadItemElement, "file-link")
+            url = fileLink.get_attribute("href")
+            filename = fileLink.text
 
         # get url: cancel download, delete download item
         while bAcceptUrl:
@@ -467,7 +470,9 @@ class ManpaSeleniumWebDriver:
             return None
 
     def __getDownloadItemElementSubComponent(self, downloadItemElement, componentType):
-        if componentType == "cancel-button":
+        if componentType == "file-link":
+            return self._driver.execute_script("return arguments[0].shadowRoot.querySelector('div#content #file-link')", downloadItemElement)
+        elif componentType == "cancel-button":
             return self._driver.execute_script("return arguments[0].shadowRoot.querySelector('cr-button[focus-type=\"cancel\"]')", downloadItemElement)
         elif componentType == "show-in-folder-link":
             return self._driver.execute_script("return arguments[0].shadowRoot.querySelector('a[id=\"show\"]')", downloadItemElement)
