@@ -417,6 +417,9 @@ class ManpaSeleniumWebDriver:
             if i >= 1:
                 self._parent._warnCallback("Download item has not disappeared after close for %d seconds." % (i))
 
+        print("debug download number")
+        print(len(self.__getDownloadItemElementList(downloadManagerElement, bWithHidden=True)))
+
         # close the not-auto-closed tab opened by some <a> tags, maybe due to download fail, maybe due to other reasons
         if self._curTabIndex < len(self.__getWindowHandles()) - 1:
             assert self._curTabIndex == len(self.__getWindowHandles()) - 2
