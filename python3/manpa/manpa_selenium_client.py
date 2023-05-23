@@ -87,7 +87,7 @@ class ManpaSeleniumWebDriver:
             for i in ManpaUtil.sleepyZeroToMax(0, "1"):
                 downloadManagerElement = self.__getDownloadManagerElement()
                 if downloadManagerElement is not None:
-                    assert not self.__hasDownloadItemElement(downloadManagerElement, bWithHidden=True)
+                    assert len(self.__getDownloadItemElementList(downloadManagerElement, bWithHidden=True)) == 0
                     break
                 if i >= 1:
                     self._parent._warnCallback("Download tab has been loading for %d seconds." % (i))
@@ -453,24 +453,19 @@ class ManpaSeleniumWebDriver:
         else:
             return None
 
-    def __hasDownloadItemElement(self, downloadManagerElement, bWithHidden=False):
+    def __getDownloadItemElementList(self, downloadManagerElement, bWithHidden=False):
         ret = self._driver.execute_script("return arguments[0].shadowRoot.querySelectorAll('#downloadsList downloads-item')", downloadManagerElement)
         if not bWithHidden:
             ret = [x for x in ret if x.is_displayed()]
+        return ret
 
-        return len(ret) > 0
-
-    def __getDownloadItemElement(self, downloadManagerElement, bWithHidden=False):
+    def __getDownloadItemElement(self, downloadManagerElement):
         ret = self._driver.execute_script("return arguments[0].shadowRoot.querySelectorAll('#downloadsList downloads-item')", downloadManagerElement)
-        if not bWithHidden:
-            ret = [x for x in ret if x.is_displayed()]
-
+        ret = [x for x in ret if x.is_displayed()]
         if len(ret) > 0:
-            # ensure only one download-item element exists
-            assert len(ret) == 1
+            assert len(ret) == 1    # ensure only one download-item element exists
             return ret[0]
-        else:
-            return None
+        return None
 
     def __getDownloadItemElementSubComponent(self, downloadItemElement, componentType):
         if componentType == "file-link":
