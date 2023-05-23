@@ -347,7 +347,9 @@ class ManpaSeleniumWebDriver:
         if True:
             fileLink = self.__getDownloadItemElementSubComponent(downloadItemElement, "file-link")
             url = fileLink.get_attribute("href")
+            assert url is not None and url != ""
             filename = self._driver.execute_script("return arguments[0].text", fileLink)                # fileLink.text gives me "", chromium is strange...
+            assert filename is not None and filename != ""
 
         # get url: cancel download, delete download item
         while bAcceptUrl:
