@@ -119,6 +119,12 @@ class ManpaUtil:
             pass                        # path does not exist, do nothing
 
     @staticmethod
+    def removeDirContentExclude(dirPath, excludeList):
+        for fn in os.listdir(dirPath):
+            if fn not in excludeList:
+                ManpaUtil.forceDelete(os.path.join(dirPath, fn))
+
+    @staticmethod
     def getRandomUserAgent():
         try:
             dbPath = "/usr/share/fake-useragent-db/fake_useragent_db.json"

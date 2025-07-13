@@ -49,18 +49,19 @@ class ManpaSeleniumWebDriver:
             options = []
             if True:
                 options = selenium.webdriver.chrome.options.Options()
-                options.add_argument('--no-sandbox')                    # FIXME
+                options.add_argument('--no-sandbox')                                            # FIXME
+                options.add_argument('--user-data-dir=%s' % (self._parent._tmpUserDataDir))
                 options.add_argument('--ignore-ssl-error=yes')
-                options.add_argument('--ignore-certificate-errors')     # FIXME
+                options.add_argument('--ignore-certificate-errors')                             # FIXME
                 options.add_argument('--disable-popup-blocking')
                 options.add_argument('--no-default-browser-check')
-                options.add_argument('--ozone-platform=x11')            # FIXME: to use xvfb
+                options.add_argument('--window-size=%d,%d' % (self._parent._width, self._parent._height))       # non-debug model doesn't need it by using xvfb resolution
                 if ua is not None:
                     options.add_argument('--user-agent=' + ua)
                 if len(self._parent._proxyList) > 0:
                     options.add_argument('--proxy-server=' + self._parent._proxyList[0])        # FIXME: get random proxy
-                if self._parent._isDebug:
-                    options.add_argument('--window-size=%d,%d' % (self._parent._width, self._parent._height))       # non-debug model doesn't need it by using xvfb resolution
+                if not self._parent._isDebug:
+                    options.add_argument('--headless=new')
 
             # select chromium preferences
             prefs = dict()

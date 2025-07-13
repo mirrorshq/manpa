@@ -31,9 +31,9 @@ manpa
 @contact: fpemud@sina.com
 """
 
+import os
 import shutil
 import tempfile
-import xvfbwrapper
 from .manpa_util import ManpaUtil
 from .manpa_selenium_client import ManpaSeleniumWebDriver
 from .manpa_downloader import ManpaDownloader
@@ -76,19 +76,15 @@ class Manpa:
         else:
             self._tmpDir = tempfile.mkdtemp()
             self._bAutoRemoveTmpDir = True
+        ManpaUtil.removeDirContentExclude(self._tmpDir, [])
 
-        self._tmpDownloadDir = self._tmpDir     # FIXME: do we need sub direcories?
+        self._tmpUserDataDir = os.path.join(self._tmpDir, "user-data")
+        os.mkdir(self._tmpUserDataDir)
+        self._tmpDownloadDir = os.path.join(self._tmpDir, "downloads")
+        os.mkdir(self._tmpDownloadDir)
 
         self._videoLogFile = videoLogFile
         self._isDebug = isDebug
-
-        self._xvfb = None
-        self._videoRecordProc = None
-        if not self._isDebug:
-            self._xvfb = xvfbwrapper.Xvfb(self._width, self._height, self._colordepth)
-            self._xvfb.start()
-            if self._videoLogFile is not None:
-                self._videoRecordProc = ManpaUtil.createVideoRecordProcess(self._videoLogFile)
 
         self._httpClientList = []           # can be modified by client object
         self._seleniumClientList = []       # can be modified by client object
@@ -103,19 +99,18 @@ class Manpa:
         self._downloaderList = None
         self._seleniumClientList = None
         self._httpClientList = None
-        if self._videoRecordProc is not None:
-            self._videoRecordProc.terminate()
-            self._videoRecordProc.wait()
-            self._videoRecordProc = None
-        if self._xvfb is not None:
-            self._xvfb.stop()
-            self._xvfb = None
+
         self._isDebug = None
         self._videoLogFile = None
+
+        self._tmpDownloadDir = None
+        self._tmpUserDataDir = None
+
         if self._bAutoRemoveTmpDir:
             shutil.rmtree(self._tmpDir)
         self._bAutoRemoveTmpDir = None
         self._tmpDir = None
+
         self._colordepth = None
         self._height = None
         self._width = None
