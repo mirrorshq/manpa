@@ -25,8 +25,14 @@
 
 
 import os
+import io
+import PIL
+import cv2
+import time
+import numpy
 import selenium
 import selenium.webdriver
+import threading
 from selenium.webdriver.common.by import By
 from .manpa_util import ManpaUtil, SeleniumUtil
 from .manpa_downloader import ManpaDownloadItemGeneralFile
@@ -40,6 +46,7 @@ class ManpaSeleniumWebDriver:
         self._parent._seleniumClientList.append(self)
 
         self._driver = None
+        self._recordThread = None
         self._curTabIndex = None
         try:
             # select User-Agent
@@ -83,6 +90,9 @@ class ManpaSeleniumWebDriver:
             options.add_experimental_option("prefs", prefs)
             self._driver = selenium.webdriver.Chrome(options=options, desired_capabilities=caps)
 
+            self._recordThread = ManpaSeleniumRecordThread(self._driver, self._parent._videoLogFile)
+            self._recordThread.start()
+
             # open download tab
             self._driver.get("chrome://downloads/")
             for i in ManpaUtil.sleepyZeroToMax(0, "1"):
@@ -108,6 +118,9 @@ class ManpaSeleniumWebDriver:
     def dispose(self):
         if True:
             self._curTabIndex = None
+        if self._recordThread is not None:
+            self._recordThread.stop()
+            self._recordThread = None
         if self._driver is not None:
             self._driver.quit()
             self._driver = None
@@ -510,6 +523,51 @@ class ManpaSeleniumWebElement:
 
     def __getattr__(self, attr):
         return getattr(self._elem, attr)
+
+
+class ManpaSeleniumRecordThread(threading.Thread):
+
+    def __init__(self, driver, videoLogFile):
+        self._driver = driver
+        self._videoLogFile = videoLogFile
+        self._fps = 30
+        self._bStop = False
+
+    def run(self):
+        out = None
+        if True:
+            firstFrame = self._captureFrame()
+
+            height, width, _ = firstFrame.shape
+            frameSize = (width, height)
+
+            fourcc = cv2.VideoWriter_fourcc(*'mp4v')
+            out = cv2.VideoWriter(self._videoLogFile, fourcc, self._fps, frameSize)
+
+            out.write(firstFrame)
+            del firstFrame              # release memory
+
+        while not self._bStop:
+            startTime = time.time()
+
+            frame = self._captureFrame()
+            out.write(frame)
+
+            elapsed = time.time() - startTime
+            if elapsed < 1 / self._fps:
+                time.sleep(1 / self._fps - elapsed)
+
+        out.relase()
+
+    def stop(self):
+        assert not self._bStop
+        self._bStop = True
+        self.join()
+
+    def _captureFrame(self):
+        screenshot = self._driver.get_screenshot_as_png()
+        img = PIL.Image.open(io.BytesIO(screenshot))
+        return cv2.cvtColor(numpy.array(img), cv2.COLOR_RGBA2RGB)
 
 
 class InternalWebDriverRecoverableError(Exception):
