@@ -35,3 +35,5 @@ selenium.common.exceptions.WebDriverException: Message: disconnected: received I
 when len(self._driver.window_handles)
 
 
+https://medium.com/@lopezm.didac/how-to-use-selenium-and-playwright-at-the-same-time-without-pain-07881aaab18d
+selenium launch, playwright connect
