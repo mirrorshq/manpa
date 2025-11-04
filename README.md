@@ -39,6 +39,7 @@ https://medium.com/@lopezm.didac/how-to-use-selenium-and-playwright-at-the-same-
 selenium launch, playwright connect
 
 https://github.com/browserbase/stagehand-python
+llama3.3:70b
 
 https://github.com/browser-use/browser-use-python
 agent = Agent.from_playwright_page(page, llm=your_llm)
