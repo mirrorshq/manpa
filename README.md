@@ -37,3 +37,11 @@ when len(self._driver.window_handles)
 
 https://medium.com/@lopezm.didac/how-to-use-selenium-and-playwright-at-the-same-time-without-pain-07881aaab18d
 selenium launch, playwright connect
+
+https://github.com/browserbase/stagehand-python
+
+https://github.com/browser-use/browser-use-python
+agent = Agent.from_playwright_page(page, llm=your_llm)
+await agent.run("Extract all product titles on this page")
+
+use vllm (skyvern, but it can't cooperate with code)
