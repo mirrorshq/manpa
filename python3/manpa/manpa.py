@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
-# manpa.py -
-#
 # Copyright (c) 2019-2020 Fpemud <fpemud@sina.com>
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -35,7 +33,8 @@ import os
 import shutil
 import tempfile
 from .manpa_util import ManpaUtil
-from .manpa_selenium_client import ManpaSeleniumWebDriver
+from .manpa_client_selenium import ManpaSeleniumWebDriver
+from .manpa_client_playwright import ManpaPlaywrightClient
 from .manpa_downloader import ManpaDownloader
 
 
@@ -88,6 +87,7 @@ class Manpa:
 
         self._httpClientList = []           # can be modified by client object
         self._seleniumClientList = []       # can be modified by client object
+        self._playwrightClientList = []     # can be modified by client object
         self._downloaderList = []           # can be modified by client object
         self._intercepted = False           # can be modified by client object
 
@@ -98,6 +98,7 @@ class Manpa:
         self._intercepted = None
         self._downloaderList = None
         self._seleniumClientList = None
+        self._playwrightClientList = None
         self._httpClientList = None
 
         self._isDebug = None
@@ -135,6 +136,8 @@ class Manpa:
             return None
         elif webclient_name == "selenium":
             return ManpaSeleniumWebDriver(self)
+        elif webclient_name == "playwright":
+            return ManpaPlaywrightClient(self)
         else:
             assert False
 
