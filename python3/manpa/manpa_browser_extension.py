@@ -24,11 +24,14 @@
 
 class ManpaBrowserExtensionBase:
     
-    def __init__(self, id, filename, cache_dir, browser):
+    def __init__(self, browser, id, filename):
+        self._browser = browser
         self._id = id
         self._fn = filename
-        self._cacheDir = cache_dir
-        self._browser = browser
+
+    @property
+    def browser(self):
+        return self._browser
 
     @property
     def id(self):
@@ -38,6 +41,23 @@ class ManpaBrowserExtensionBase:
     def filename(self):
         return self._fn
 
+
+class ManpaBrowserExtensionTamperMonkey(ManpaBrowserExtensionBase):
+
+    def __init__(self, browser):
+        if browser == "chromium":
+            super().__init__("??", "??")
+        elif browser == "firefox":
+            assert False
+        else:
+            assert False
+
+
+
+
+
+
+
     def update_cache(self):
         if self._browser == "chrome":
             url = mrget.target_urls(f"mirror://chromewebstore/crx/{self._id}")
@@ -45,11 +65,3 @@ class ManpaBrowserExtensionBase:
             assert False
         else:
 
-
-
-class ManpaBrowserExtensionTamperMonkey(ManpaBrowserExtensionBase):
-
-    def __init__(self, cache_dir, browser):
-        super().__init__("??",
-                         "??",
-                         cache_dir, browser)
