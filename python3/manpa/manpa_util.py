@@ -23,11 +23,18 @@
 
 
 import os
+import re
 import sys
 import time
+import http
 import shutil
 import random
+import socket
+import urllib.error
+import pathlib
+import tenacity
 import selenium
+import functools
 import subprocess
 import fake_useragent
 
@@ -92,6 +99,66 @@ class SeleniumUtil:
 
 
 class ManpaUtil:
+
+    @classmethod
+    def robustUrlOpen(cls, *kargs, **kwargs):
+        assert "timeout" not in kwargs
+
+        timeoutSeconds = 60
+        tryCount, retryWaitSeconds = cls._parseWgetrc()
+
+        def _retryIfTrue(e):
+            if isinstance(e, http.client.RemoteDisconnected):
+                return True
+            if isinstance(e, http.client.IncompleteRead):
+                return True
+            if isinstance(e, urllib.error.URLError):
+                if isinstance(e.reason, socket.gaierror):
+                    return True
+                if isinstance(e.reason, TimeoutError):
+                    return True
+            if isinstance(e, TimeoutError):
+                return True
+            if isinstance(e, ConnectionResetError):
+                return True
+            return False
+
+        if tryCount == 0:
+            retryer = tenacity.Retrying(wait=tenacity.wait_fixed(retryWaitSeconds),
+                                        retry=tenacity.retry_if_exception(_retryIfTrue),
+                                        reraise=True)
+        else:
+            retryer = tenacity.Retrying(wait=tenacity.wait_fixed(retryWaitSeconds),
+                                        stop=tenacity.stop_after_attempt(tryCount),
+                                        retry=tenacity.retry_if_exception(_retryIfTrue),
+                                        reraise=True)
+
+        def getResp():
+            return urllib.request.urlopen(*kargs, **kwargs, timeout=timeoutSeconds)
+
+        for attempt in retryer:
+            yield attempt, getResp
+
+    @functools.cache
+    @staticmethod
+    def _parseWgetrc():
+        tryCount = 20
+        waitRetry = 10
+
+        try:
+            buf = pathlib.Path("/etc/wgetrc").read_text()
+            # tryCount
+            m = re.search(r"^\s*tries\s*=\s*([0-9]+)\s*$", buf, re.M)
+            if m is not None:
+                tryCount = int(m.group(1))
+            # waitRetry
+            m = re.search(r"^\s*waitretry\s*=\s*([0-9]+)\s*$", buf, re.M)
+            if m is not None:
+                waitRetry = int(m.group(2))
+        except FileNotFoundError:
+            pass
+
+        return (tryCount, waitRetry)
 
     @staticmethod
     def sleepyZeroToMax(start, waitType):

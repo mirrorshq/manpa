@@ -22,6 +22,12 @@
 # THE SOFTWARE.
 
 
+import os
+import mrget
+import pathlib
+from manpa_util import ManpaUtil
+
+
 class ManpaBrowserExtensionBase:
     
     def __init__(self):
@@ -40,26 +46,53 @@ class ManpaBrowserExtensionBase:
         return self._id
 
     @property
-    def filename(self):
-        assert self._fn is not None
-        return self._fn
+    def info_filename(self):
+        assert self._id is not None
+        return self._id + ".json"
+
+    @property
+    def data_filename(self):
+        assert self._browser is not None and self._id is not None
+        if self._browser == "chromium":
+            return self._id + ".crx"
+        elif self._browser == "firefox":
+            return self._id + ".xpi"
+        else:
+            assert False
 
     def _init(self, browser, id, filename=None):
         # initialize object
 
         self._browser = browser
         self._id = id
-        if self._browser == "chromium":
-            assert filename is None
-            self._fn = id + ".crx"
-        elif self._browser == "firefox":
-            assert False
-        else:
-            assert False
 
-    def _prepare(self):
+    def _prepare(self, cache_dir):
         # prepare before running browser
-        pass
+
+        url = mrget.target_urls("mirror://chromewebstore/detail/%s" % (self._id))[0]
+        fullfn = os.path.join(cache_dir, self.info_filename)
+        bChanged = False
+        for attempt, getResp in ManpaUtil.robustUrlOpen(url):
+            with attempt:
+                with getResp() as resp:
+                    buf = resp.read()
+                    try:
+                        if buf != pathlib.Path(fullfn).read_binary():
+                            pathlib.Path(fullfn).write_binary(buf)
+                            bChanged = True
+                    except FileNotFoundError:
+                        pathlib.Path(fullfn).write_binary(buf)
+                        bChanged = True
+
+        if bChanged:
+            url = mrget.target_urls("mirror://chromewebstore/crx/%s" % (self._id))[0]
+            fullfn = os.path.join(cache_dir, self.data_filename)
+            for attempt, getResp in ManpaUtil.robustUrlOpen(url):
+                with attempt:
+                    with getResp() as resp:
+                        with open(fullfn, "wb") as fp:
+                            for chunk in resp.iter_content(chunk_size=4096):
+                                fp.write(chunk)
 
     def _install(self):
         # install extension
