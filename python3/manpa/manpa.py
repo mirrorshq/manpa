@@ -131,7 +131,7 @@ class Manpa:
     def has_been_intercepted(self):
         return self._intercepted
 
-    def open_browser(self, browser="chromium", webclient="selenium", extensions=[]):
+    def open_browser(self, webclient="selenium", browser="chromium", extensions=[]):
         assert browser == "chromium"
 
         if webclient == "selenium":
