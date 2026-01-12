@@ -99,9 +99,9 @@ class ManpaSeleniumWebDriver:
 
             # install and configure extensions
             if len(extensionList) > 0:
-                self._driver.get("chrome://downloads/")
+                self._driver.get("chrome://extensions/")
                 for e in extensionList:
-                    e._install()
+                    e._install(self._driver)
 
                 for e in extensionList:
                     e._configure()
