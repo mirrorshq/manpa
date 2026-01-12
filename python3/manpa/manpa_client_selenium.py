@@ -50,31 +50,10 @@ class ManpaSeleniumWebDriver:
             # select User-Agent
             ua = ManpaUtil.getRandomUserAgent()
 
-            # download extensions
-            for ext in extensionList:
-                url = mrget.target_urls("mirror://chromewebstore/crx/%s" % (ext.id))[0]
-                
-                
-
-
-
-            # create initial config file, chromium sucks that these can't be set by command line parameters
-            # FIXME
-            # if len(extensionList) > 0:
-# Modify the file: Open the master_preferences file in a text editor. If it doesn't exist, you may need to create it (refer to external developer resources for a template). Inside the JSON structure, add or modify the following preference to true:
-# json
-# {
-#   "extensions": {
-#     "ui": {
-#       "developer_mode": true
-#     }
-#   }
-# }
-
-
-
-
-
+            # initialize and download extensions
+            for e in extensionList:
+                e._init("chromium")
+                e._prepare(self._parent._tmpCacheDir)
 
             # select chromium options
             options = []
@@ -114,8 +93,18 @@ class ManpaSeleniumWebDriver:
             options.add_experimental_option("prefs", prefs)
             self._driver = selenium.webdriver.Chrome(options=options, desired_capabilities=caps)
 
+            # create video record thread
             self._recordThread = ManpaSeleniumRecordThread(self._driver, self._parent._videoLogFile)
             self._recordThread.start()
+
+            # install and configure extensions
+            if len(extensionList) > 0:
+                self._driver.get("chrome://downloads/")
+                for e in extensionList:
+                    e._install()
+
+                for e in extensionList:
+                    e._configure()
 
             # open download tab
             self._driver.get("chrome://downloads/")

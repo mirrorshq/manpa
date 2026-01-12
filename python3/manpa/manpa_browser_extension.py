@@ -106,10 +106,10 @@ class ManpaBrowserExtensionBase:
 class ManpaBrowserExtensionSimple(ManpaBrowserExtensionBase):
 
     def __init__(self, id_dict):
-        self._id_dict = id_dict
+        self._idict = id_dict
 
     def _init(self, browser):
-        super()._init(browser, self._id_dict[browser])
+        super()._init(browser, self._idict[browser])
 
 
 class ManpaBrowserExtensionTamperMonkey(ManpaBrowserExtensionBase):
