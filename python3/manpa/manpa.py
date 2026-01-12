@@ -72,10 +72,10 @@ class Manpa:
         if tmp_dir is not None:
             self._tmpDir = tmp_dir
             self._bAutoRemoveTmpDir = False
+            ManpaUtil.removeDirContentExclude(self._tmpDir, [])
         else:
             self._tmpDir = tempfile.mkdtemp()
             self._bAutoRemoveTmpDir = True
-        ManpaUtil.removeDirContentExclude(self._tmpDir, [])
 
         self._tmpUserDataDir = os.path.join(self._tmpDir, "user-data")
         os.mkdir(self._tmpUserDataDir)
