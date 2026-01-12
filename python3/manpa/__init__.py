@@ -35,6 +35,7 @@ __version__ = "0.0.1"
 
 __all__ = [
     'Manpa',
+    'ManpaBrowserExtensionSimple',
     'ManpaBrowserExtensionTamperMonkey',
     'ManpaDownloadItemGeneralFile',
     'ManpaDownloadItemGeneralDir',
@@ -55,6 +56,7 @@ __all__ = [
 
 from .manpa import Manpa
 
+from .manpa_browser_extension import ManpaBrowserExtensionSimple
 from .manpa_browser_extension import ManpaBrowserExtensionTamperMonkey
 
 from .manpa_downloader import ManpaDownloadItemGeneralFile
