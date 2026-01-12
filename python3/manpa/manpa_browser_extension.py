@@ -30,6 +30,14 @@ class ManpaBrowserExtensionBase:
         self._cacheDir = cache_dir
         self._browser = browser
 
+    @property
+    def id(self):
+        return self._id
+
+    @property
+    def filename(self):
+        return self._fn
+
     def update_cache(self):
         if self._browser == "chrome":
             url = mrget.target_urls(f"mirror://chromewebstore/crx/{self._id}")
