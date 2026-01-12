@@ -60,7 +60,7 @@ class ManpaBrowserExtensionTamperMonkey(ManpaBrowserExtensionBase):
 
     def _setup(self, browser):
         if browser == "chromium":
-            super().__init__(browser, "gcalenpjmijncebpfijmoaglllgpjagf")
+            super()._setup(browser, "gcalenpjmijncebpfijmoaglllgpjagf")
         elif browser == "firefox":
             assert False
         else:
