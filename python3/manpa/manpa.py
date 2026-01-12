@@ -131,27 +131,21 @@ class Manpa:
     def has_been_intercepted(self):
         return self._intercepted
 
-    def open_browser(self, webclient="selenium", browser="chromium", extensions=[]):
+    def open_webclient(self):
+        assert False
+
+    def open_browser(self, browser="chromium", extensions=[], protocol="selenium"):
         assert browser == "chromium"
 
-        if webclient == "selenium":
+        if protocol == "selenium":
             return ManpaSeleniumWebDriver(self, extensions)
-        elif webclient == "playwright":
+        elif protocol == "playwright":
             return ManpaPlaywrightClient(self)
         else:
             assert False
 
     def open_downloader(self):
         return ManpaDownloader(self)
-
-    # deprecated
-    def open_webclient(self, webclient_name):
-        if webclient_name == "selenium":
-            return ManpaSeleniumWebDriver(self)
-        elif webclient_name == "playwright":
-            return ManpaPlaywrightClient(self)
-        else:
-            assert False
 
     # deprecated
     def open_selenium_client(self):
