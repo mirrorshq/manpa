@@ -66,13 +66,3 @@ class ManpaBrowserExtensionTamperMonkey(ManpaBrowserExtensionBase):
         else:
             assert False
 
-
-class ManpaBrowserExtensionUtil:
-
-    def update_cache(self):
-        if self._browser == "chrome":
-            url = mrget.target_urls(f"mirror://chromewebstore/crx/{self._id}")
-        elif self._browser == "firefox":
-            assert False
-        else:
-

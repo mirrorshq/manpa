@@ -50,6 +50,14 @@ class ManpaSeleniumWebDriver:
             # select User-Agent
             ua = ManpaUtil.getRandomUserAgent()
 
+            # download extensions
+            for ext in extensionList:
+                url = mrget.target_urls("mirror://chromewebstore/crx/%s" % (ext.id))[0]
+                
+                
+
+
+
             # create initial config file, chromium sucks that these can't be set by command line parameters
             # FIXME
             # if len(extensionList) > 0:
@@ -62,6 +70,11 @@ class ManpaSeleniumWebDriver:
 #     }
 #   }
 # }
+
+
+
+
+
 
             # select chromium options
             options = []
