@@ -50,6 +50,19 @@ class ManpaSeleniumWebDriver:
             # select User-Agent
             ua = ManpaUtil.getRandomUserAgent()
 
+            # create initial config file, chromium sucks that these can't be set by command line parameters
+            # FIXME
+            # if len(extensionList) > 0:
+# Modify the file: Open the master_preferences file in a text editor. If it doesn't exist, you may need to create it (refer to external developer resources for a template). Inside the JSON structure, add or modify the following preference to true:
+# json
+# {
+#   "extensions": {
+#     "ui": {
+#       "developer_mode": true
+#     }
+#   }
+# }
+
             # select chromium options
             options = []
             if True:
@@ -84,7 +97,7 @@ class ManpaSeleniumWebDriver:
             caps = selenium.webdriver.DesiredCapabilities().CHROME
             # caps["pageLoadStrategy"] = "none"           # do not wait in selenium, so that we can inspect all delays because they are all in the code of ourself
 
-            # create webdriver object
+            # create webdriver object (start chromium process)
             options.add_experimental_option("prefs", prefs)
             self._driver = selenium.webdriver.Chrome(options=options, desired_capabilities=caps)
 
