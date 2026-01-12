@@ -27,7 +27,6 @@ class ManpaBrowserExtensionBase:
     def __init__(self):
         self._browser = None
         self._id = None
-        self._fn = None
 
     @property
     def browser(self):
@@ -45,17 +44,23 @@ class ManpaBrowserExtensionBase:
         return self._fn
 
     @abc.abstractmethod
-    def _setup(self, browser, id, filename):
+    def _setup(self, browser, id, filename=None):
         self._browser = browser
         self._id = id
-        self._fn = filename
+        if self._browser == "chromium":
+            assert filename is None
+            self._fn = id + ".crx"
+        elif self._browser == "firefox":
+            assert False
+        else:
+            assert False
 
 
 class ManpaBrowserExtensionTamperMonkey(ManpaBrowserExtensionBase):
 
     def _setup(self, browser):
         if browser == "chromium":
-            super().__init__("??", "??")
+            super().__init__(browser, "gcalenpjmijncebpfijmoaglllgpjagf")
         elif browser == "firefox":
             assert False
         else:
