@@ -59,7 +59,7 @@ class Manpa:
     DEFAULT_WIDTH = 1280
     DEFAULT_HEIGHT = 720
 
-    def __init__(self, width=None, height=None, tmp_dir=None, proxies=None, videoLogFile=None, isDebug=False):
+    def __init__(self, width=None, height=None, tmp_dir=None, cache_dir=None, proxies=None, videoLogFile=None, isDebug=False):
         self._width = width if width is not None else self.DEFAULT_WIDTH
         self._height = height if height is not None else self.DEFAULT_HEIGHT
         self._colordepth = 24
@@ -81,6 +81,14 @@ class Manpa:
         os.mkdir(self._tmpUserDataDir)
         self._tmpDownloadDir = os.path.join(self._tmpDir, "downloads")
         os.mkdir(self._tmpDownloadDir)
+
+        if cache_dir is not None:
+            self._cacheDir = cache_dir
+        else:
+            self._cacheDir = self._tmpDir
+
+        self._tmpCacheExtensionDir = os.path.join(self._cacheDir, "extension")
+        os.makedirs(self._tmpCacheExtensionDir, exists_ok=True)
 
         self._videoLogFile = videoLogFile
         self._isDebug = isDebug
