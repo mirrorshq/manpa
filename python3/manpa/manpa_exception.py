@@ -22,5 +22,9 @@
 # THE SOFTWARE.
 
 
+class BrowserExtensionException(Exception):
+    pass
+
+
 class InterceptionDetectedException(Exception):
     pass

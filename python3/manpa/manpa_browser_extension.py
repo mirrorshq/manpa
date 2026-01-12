@@ -23,13 +23,15 @@
 
 
 import os
+import lxml.html
 import mrget
 import pathlib
 from manpa_util import ManpaUtil
+from manpa_exception import BrowserExtensionException
 
 
 class ManpaBrowserExtensionBase:
-    
+
     def __init__(self):
         self._browser = None
         self._id = None
@@ -69,30 +71,47 @@ class ManpaBrowserExtensionBase:
     def _prepare(self, cache_dir):
         # prepare before running browser
 
-        url = mrget.target_urls("mirror://chromewebstore/detail/%s" % (self._id))[0]
-        fullfn = os.path.join(cache_dir, self.info_filename)
-        bChanged = False
-        for attempt, getResp in ManpaUtil.robustUrlOpen(url):
-            with attempt:
-                with getResp() as resp:
-                    buf = resp.read()
-                    try:
-                        if buf != pathlib.Path(fullfn).read_binary():
-                            pathlib.Path(fullfn).write_binary(buf)
-                            bChanged = True
-                    except FileNotFoundError:
-                        pathlib.Path(fullfn).write_binary(buf)
-                        bChanged = True
+        if self._browser == "chromium":
+            url = mrget.target_urls("mirror://chromewebstore/detail/%s" % (self._id))[0]
+            fullfn = os.path.join(cache_dir, self.info_filename)
 
-        if bChanged:
-            url = mrget.target_urls("mirror://chromewebstore/crx/%s" % (self._id))[0]
-            fullfn = os.path.join(cache_dir, self.data_filename)
+            ver = None
             for attempt, getResp in ManpaUtil.robustUrlOpen(url):
                 with attempt:
                     with getResp() as resp:
-                        with open(fullfn, "wb") as fp:
-                            for chunk in resp.iter_content(chunk_size=4096):
-                                fp.write(chunk)
+                        tlist = lxml.html.parse(resp).xpath(".//div")
+                        for i, elem in enumerate(tlist):
+                            if elem.text == "Version":
+                                ver = tlist[i + 1].text
+                                break
+                        if ver is None:
+                            raise BrowserExtensionException("cannot find version for %s extension")
+
+            bChanged = False
+            try:
+                if ver != pathlib.Path(fullfn).read_text():
+                    pathlib.Path(fullfn).write_text(ver)
+                    bChanged = True
+            except FileNotFoundError:
+                pathlib.Path(fullfn).write_text(ver)
+                bChanged = True
+
+            if bChanged:
+                url = mrget.target_urls("mirror://chromewebstore/crx/%s" % (self._id))[0]
+                fullfn = os.path.join(cache_dir, self.data_filename)
+                for attempt, getResp in ManpaUtil.robustUrlOpen(url):
+                    with attempt:
+                        with getResp() as resp:
+                            with open(fullfn, "wb") as f:
+                                for chunk in resp.iter_content(chunk_size=4096):
+                                    f.write(chunk)
+
+            return
+
+        if self._browser == "firefox":
+            assert False
+
+        assert False
 
     def _install(self):
         # install extension
