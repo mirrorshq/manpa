@@ -39,7 +39,7 @@ from .manpa_exception import InterceptionDetectedException
 
 class ManpaSeleniumWebDriver:
 
-    def __init__(self, parent):
+    def __init__(self, parent, extensionList):
         self._parent = parent
         self._parent._seleniumClientList.append(self)
 

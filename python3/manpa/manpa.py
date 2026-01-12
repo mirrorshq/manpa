@@ -131,11 +131,11 @@ class Manpa:
     def has_been_intercepted(self):
         return self._intercepted
 
-    def open_browser(self, browser="chromium", webclient="selenium"):
+    def open_browser(self, browser="chromium", webclient="selenium", extensions=[]):
         assert browser == "chromium"
 
         if webclient == "selenium":
-            return ManpaSeleniumWebDriver(self)
+            return ManpaSeleniumWebDriver(self, extensions)
         elif webclient == "playwright":
             return ManpaPlaywrightClient(self)
         else:
