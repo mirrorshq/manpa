@@ -47,13 +47,33 @@ class ManpaSeleniumWebDriver:
         self._recordThread = None
         self._curTabIndex = None
         try:
+            # create chromium profile directory
+            profileDir = os.path.join(self._parent._tmpUserDataDir, "Default")
+            os.mkdir(profileDir)
+
             # select User-Agent
             ua = ManpaUtil.getRandomUserAgent()
 
             # initialize and download extensions
             for e in extensionList:
                 e._init("chromium")
-                e._prepare(self._parent._tmpCacheDir)
+                e._prepare(os.path.join(self._parent._cacheExtensionDir)
+
+            # write initial configuration for running chrome
+            if True:
+                preference = {}
+
+                # enable developer mode for installing extensions
+                if len(extensionList) > 0:
+                    if "extensions" not in preference:
+                        preference["extensions"] = {}
+                    if "ui" not in preference["extensions"]:
+                        preference["extensions"]["ui"] = {}
+                    preference["extensions"]["ui"]["developer_mode"] = True
+
+                if len(preference) > 0:
+                    with open(os.path.join(profileDir, "Preference"), "w") as f:
+                        json.dump(f, preference)
 
             # select chromium options
             options = []

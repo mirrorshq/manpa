@@ -41,22 +41,3 @@
 
 
 
-
-
-
-            # create initial config file, chromium sucks that these can't be set by command line parameters
-            # FIXME
-            # if len(extensionList) > 0:
-# Modify the file: Open the master_preferences file in a text editor. If it doesn't exist, you may need to create it (refer to external developer resources for a template). Inside the JSON structure, add or modify the following preference to true:
-# json
-# {
-#   "extensions": {
-#     "ui": {
-#       "developer_mode": true
-#     }
-#   }
-# }
-
-
-
-
