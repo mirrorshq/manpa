@@ -57,7 +57,7 @@ class ManpaSeleniumWebDriver:
             # initialize and download extensions
             for e in extensionList:
                 e._init("chromium")
-                e._prepare(os.path.join(self._parent._cacheExtensionDir)
+                e._prepare(self._parent._cacheExtensionDir)
 
             # write initial configuration for running chrome
             if True:
@@ -76,9 +76,11 @@ class ManpaSeleniumWebDriver:
                         json.dump(f, preference)
 
             # select chromium options
-            options = []
+            options = selenium.webdriver.chrome.options.Options()
             if True:
-                options = selenium.webdriver.chrome.options.Options()
+                for e in extensionList:
+                    options.add_extension(os.path.join(self._parent._cacheExtensionDir, e.data_filename))
+
                 options.add_argument('--no-sandbox')                                            # FIXME
                 options.add_argument('--user-data-dir=%s' % (self._parent._tmpUserDataDir))
                 options.add_argument('--ignore-ssl-error=yes')
