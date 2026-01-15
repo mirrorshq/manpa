@@ -78,9 +78,6 @@ class ManpaSeleniumWebDriver:
             # select chromium options
             options = selenium.webdriver.chrome.options.Options()
             if True:
-                for e in extensionList:
-                    options.add_extension(os.path.join(self._parent._cacheExtensionDir, e.data_filename))
-
                 options.add_argument('--no-sandbox')                                            # FIXME
                 options.add_argument('--user-data-dir=%s' % (self._parent._tmpUserDataDir))
                 options.add_argument('--ignore-ssl-error=yes')
@@ -95,9 +92,14 @@ class ManpaSeleniumWebDriver:
                 if not self._parent._isDebug:
                     options.add_argument('--headless=new')
 
+            # select chromium extensions
+            for e in extensionList:
+                options.add_extension(os.path.join(self._parent._cacheExtensionDir, e.data_filename))
+
             # select chromium preferences
-            prefs = dict()
             if True:
+                prefs = dict()
+
                 # enable download capabilities
                 prefs.update({
                     "download.default_directory": self._parent._tmpDownloadDir,
@@ -107,12 +109,13 @@ class ManpaSeleniumWebDriver:
                     "safebrowsing.disable_download_protection": True,
                 })
 
+                options.add_experimental_option("prefs", prefs)
+
             # select chromium capabilities
             caps = selenium.webdriver.DesiredCapabilities().CHROME
             # caps["pageLoadStrategy"] = "none"           # do not wait in selenium, so that we can inspect all delays because they are all in the code of ourself
 
             # create webdriver object (start chromium process)
-            options.add_experimental_option("prefs", prefs)
             self._driver = selenium.webdriver.Chrome(options=options, desired_capabilities=caps)
 
             # create video record thread
