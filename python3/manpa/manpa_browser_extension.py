@@ -26,8 +26,8 @@ import os
 import lxml.html
 import mrget
 import pathlib
-from manpa_util import ManpaUtil
-from manpa_exception import BrowserExtensionException
+from .manpa_util import ManpaUtil
+from .manpa_exception import BrowserExtensionException
 
 
 class ManpaBrowserExtensionBase:
