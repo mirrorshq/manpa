@@ -113,17 +113,6 @@ class ManpaBrowserExtensionBase:
 
         assert False
 
-    def _install(self, webdriver):
-        # install extension
-
-        if self._browser == "chromium":
-            return
-
-        if self._browser == "firefox":
-            assert False
-
-        assert False
-
     def _configure(self):
         # configure extension
         pass

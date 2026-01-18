@@ -60,7 +60,8 @@ class ManpaSeleniumWebDriver:
                 e._prepare(self._parent._cacheExtensionDir)
 
             # write initial configuration for running chrome
-            if True:
+            # FIXME
+            if False:
                 preference = {}
 
                 # enable developer mode for installing extensions
@@ -125,9 +126,6 @@ class ManpaSeleniumWebDriver:
             # install and configure extensions
             if len(extensionList) > 0:
                 self._driver.get("chrome://extensions/")
-                for e in extensionList:
-                    e._install(self._driver)
-
                 for e in extensionList:
                     e._configure()
 
