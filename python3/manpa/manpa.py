@@ -142,7 +142,7 @@ class Manpa:
     def open_webclient(self):
         assert False
 
-    def open_browser(self, browser="chromium", extensions=[], protocol="selenium"):
+    def open_browser(self, browser=None, extensions=[], protocol="selenium"):
         assert browser == "chromium"
 
         if protocol == "selenium":
@@ -157,7 +157,7 @@ class Manpa:
 
     # deprecated
     def open_selenium_client(self):
-        return self.open_webclient("selenium")
+        return self.open_browser(browser="selenium")
 
     def _defaultWarnCallback(self, msg):
         pass
