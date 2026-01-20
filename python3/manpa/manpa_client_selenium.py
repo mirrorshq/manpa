@@ -97,6 +97,11 @@ class ManpaSeleniumWebDriver:
             for e in extensionList:
                 options.add_extension(os.path.join(self._parent._cacheExtensionDir, e.data_filename))
 
+            # select chromium capabilities
+            # FIXME
+            if False:
+                options.set_capability("pageLoadStrategy", "none")      # do not wait in selenium, so that we can inspect all delays because they are all in the code of ourself
+
             # select chromium preferences
             if True:
                 prefs = dict()
@@ -112,12 +117,8 @@ class ManpaSeleniumWebDriver:
 
                 options.add_experimental_option("prefs", prefs)
 
-            # select chromium capabilities
-            caps = selenium.webdriver.DesiredCapabilities().CHROME
-            # caps["pageLoadStrategy"] = "none"           # do not wait in selenium, so that we can inspect all delays because they are all in the code of ourself
-
             # create webdriver object (start chromium process)
-            self._driver = selenium.webdriver.Chrome(options=options, desired_capabilities=caps)
+            self._driver = selenium.webdriver.Chrome(options=options)
 
             # create video record thread
             self._recordThread = ManpaSeleniumRecordThread(self._driver, self._parent._videoLogFile)
