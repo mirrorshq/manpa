@@ -129,8 +129,8 @@ class ManpaBrowserExtensionSimple(ManpaBrowserExtensionBase):
 
 class ManpaBrowserExtensionTamperMonkey(ManpaBrowserExtensionBase):
 
-    def __init__(self, userScriptList):
-        self._userScriptList = userScriptList
+    def __init__(self, user_script_files):
+        self._userScriptList = user_script_files
 
     def _init(self, browser):
         if browser == "chromium":
@@ -151,13 +151,12 @@ class ManpaBrowserExtensionTamperMonkey(ManpaBrowserExtensionBase):
             EC.presence_of_element_located((By.CSS_SELECTOR, ".CodeMirror"))
         )
 
-        for x in self._userScriptList:
-            buf = pathlib.Path(x).read_text()
+        for fullfn in self._userScriptList:
             driver.execute_script("""
                 var editor = document.querySelector('.CodeMirror').CodeMirror;
                 editor.setValue(arguments[0]);
                 editor.refresh();
-            """, buf)
+            """, pathlib.Path(fullfn).read_text())
 
             time.sleep(1)
 
