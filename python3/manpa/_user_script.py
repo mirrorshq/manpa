@@ -56,8 +56,6 @@ class UserScriptBaiduYun(UserScriptBase):
         else:
             super().__init__("baiduyun")
 
-        self._fn = 
-
     @property
     def main_filename(self):
         return "baiduyun.user.js"
