@@ -28,9 +28,10 @@ import mrget
 import pathlib
 from ._util import ManpaUtil
 from ._exception import BrowserExtensionException
+from ._user_script import UserScriptBase
 
 
-class ManpaBrowserExtensionBase:
+class BrowserExtensionBase:
 
     def __init__(self):
         self._browser = None
@@ -118,7 +119,7 @@ class ManpaBrowserExtensionBase:
         pass
 
 
-class BrowserExtensionSimple(ManpaBrowserExtensionBase):
+class BrowserExtensionSimple(BrowserExtensionBase):
 
     def __init__(self, id_dict):
         self._idict = id_dict
@@ -127,10 +128,11 @@ class BrowserExtensionSimple(ManpaBrowserExtensionBase):
         super()._init(browser, self._idict[browser])
 
 
-class BrowserExtensionTamperMonkey(ManpaBrowserExtensionBase):
+class BrowserExtensionTamperMonkey(BrowserExtensionBase):
 
-    def __init__(self, user_script_files):
-        self._userScriptList = user_script_files
+    def __init__(self, user_scripts):
+        assert all(isinstance(x, UserScriptBase) for x in user_scripts)
+        self._userScriptList = user_scripts
 
     def _init(self, browser):
         if browser == "chromium":

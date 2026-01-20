@@ -37,6 +37,7 @@ __all__ = [
     'Manpa',
     'BrowserExtensionSimple',
     'BrowserExtensionTamperMonkey',
+    'UserScriptBaiduYun',
     'DownloadItemGeneralFile',
     'DownloadItemGeneralDir',
     'DownloadItemRsync',
@@ -59,6 +60,8 @@ from .manpa import Manpa
 
 from ._browser_extension import BrowserExtensionSimple
 from ._browser_extension import BrowserExtensionTamperMonkey
+
+from ._user_script import UserScriptBaiduYun
 
 from ._downloader import DownloadItemGeneralFile
 from ._downloader import DownloadItemGeneralDir
