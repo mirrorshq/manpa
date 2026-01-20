@@ -32,10 +32,10 @@ manpa
 import os
 import shutil
 import tempfile
-from .manpa_util import ManpaUtil
+from ._util import ManpaUtil
 from .manpa_client_selenium import ManpaSeleniumWebDriver
 from .manpa_client_playwright import ManpaPlaywrightClient
-from .manpa_downloader import ManpaDownloader
+from ._downloader import ManpaDownloader
 
 
 __author__ = "fpemud@sina.com (Fpemud)"

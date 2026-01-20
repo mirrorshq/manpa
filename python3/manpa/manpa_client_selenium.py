@@ -32,9 +32,9 @@ import selenium
 import selenium.webdriver
 import threading
 from selenium.webdriver.common.by import By
-from .manpa_util import ManpaUtil, SeleniumUtil
-from .manpa_downloader import ManpaDownloadItemGeneralFile
-from .manpa_exception import InterceptionDetectedException
+from ._util import ManpaUtil, SeleniumUtil
+from ._downloader import DownloadItemGeneralFile
+from ._exception import InterceptionDetectedException
 
 
 class ManpaSeleniumWebDriver:
@@ -251,7 +251,7 @@ class ManpaSeleniumWebDriver:
         if ret[0]:
             fullfn = os.path.join(self._parent._tmpDownloadDir, ret[2])
             with self._parent.open_downloader() as downloader:
-                item = ManpaDownloadItemGeneralFile(url=ret[1], local_file_path=fullfn)
+                item = DownloadItemGeneralFile(url=ret[1], local_file_path=fullfn)
                 downloader.start_download([item])
                 downloader.get_progress()               # FIXME: check return value
             return fullfn

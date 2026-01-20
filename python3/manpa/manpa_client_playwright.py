@@ -25,7 +25,7 @@
 import os
 import asyncio
 from playwright.async_api import async_playwright
-from .manpa_util import ManpaUtil
+from ._util import ManpaUtil
 
 
 class ManpaPlaywrightClient:

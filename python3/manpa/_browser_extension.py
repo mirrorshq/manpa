@@ -26,8 +26,8 @@ import os
 import lxml.html
 import mrget
 import pathlib
-from .manpa_util import ManpaUtil
-from .manpa_exception import BrowserExtensionException
+from ._util import ManpaUtil
+from ._exception import BrowserExtensionException
 
 
 class ManpaBrowserExtensionBase:
@@ -118,7 +118,7 @@ class ManpaBrowserExtensionBase:
         pass
 
 
-class ManpaBrowserExtensionSimple(ManpaBrowserExtensionBase):
+class BrowserExtensionSimple(ManpaBrowserExtensionBase):
 
     def __init__(self, id_dict):
         self._idict = id_dict
@@ -127,7 +127,7 @@ class ManpaBrowserExtensionSimple(ManpaBrowserExtensionBase):
         super()._init(browser, self._idict[browser])
 
 
-class ManpaBrowserExtensionTamperMonkey(ManpaBrowserExtensionBase):
+class BrowserExtensionTamperMonkey(ManpaBrowserExtensionBase):
 
     def __init__(self, user_script_files):
         self._userScriptList = user_script_files

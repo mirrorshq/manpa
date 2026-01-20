@@ -24,7 +24,7 @@
 import os
 import subprocess
 from dataclasses import dataclass
-from .manpa_util import ManpaUtil
+from ._util import ManpaUtil
 
 
 class ManpaDownloader:
@@ -51,17 +51,17 @@ class ManpaDownloader:
             return
 
         for item in download_items:
-            if isinstance(item, ManpaDownloadItemGeneralFile):
+            if isinstance(item, DownloadItemGeneralFile):
                 assert len(download_items) == 1
-            elif isinstance(item, ManpaDownloadItemGeneralDir):
+            elif isinstance(item, DownloadItemGeneralDir):
                 assert False
-            elif isinstance(item, ManpaDownloadItemRsync):
+            elif isinstance(item, DownloadItemRsync):
                 assert False
-            elif isinstance(item, ManpaDownloadItemBittorrent):
+            elif isinstance(item, DownloadItemBittorrent):
                 assert False
-            elif isinstance(item, ManpaDownloadItemBaiduPan):
+            elif isinstance(item, DownloadItemBaiduPan):
                 assert False
-            elif isinstance(item, ManpaDownloadItemAliYunPan):
+            elif isinstance(item, DownloadItemAliYunPan):
                 assert False
             else:
                 assert False
@@ -75,18 +75,18 @@ class ManpaDownloader:
     def get_progress(self):
         ret = []
         for item in self._itemList:
-            if isinstance(item, ManpaDownloadItemGeneralFile):
+            if isinstance(item, DownloadItemGeneralFile):
                 # FIXME: should be async
                 self._tmpDownloadWgetDownloadFile(item.url, item.local_file_path, False)
-            elif isinstance(item, ManpaDownloadItemGeneralDir):
+            elif isinstance(item, DownloadItemGeneralDir):
                 assert False
-            elif isinstance(item, ManpaDownloadItemRsync):
+            elif isinstance(item, DownloadItemRsync):
                 assert False
-            elif isinstance(item, ManpaDownloadItemBittorrent):
+            elif isinstance(item, DownloadItemBittorrent):
                 assert False
-            elif isinstance(item, ManpaDownloadItemBaiduPan):
+            elif isinstance(item, DownloadItemBaiduPan):
                 assert False
-            elif isinstance(item, ManpaDownloadItemAliYunPan):
+            elif isinstance(item, DownloadItemAliYunPan):
                 assert False
             else:
                 assert False
@@ -141,7 +141,7 @@ class ManpaDownloader:
             os.rename(downloadingFullfn, targetFullfn)
 
 
-class ManpaDownloadItemGeneralFile:
+class DownloadItemGeneralFile:
 
     def __init__(self, **kwargs):
         assert "url" in kwargs
@@ -160,23 +160,23 @@ class ManpaDownloadItemGeneralFile:
         return self._localFilePath
 
 
-class ManpaDownloadItemGeneralDir:
+class DownloadItemGeneralDir:
     pass
 
 
-class ManpaDownloadItemRsync:
+class DownloadItemRsync:
     pass
 
 
-class ManpaDownloadItemBittorrent:
+class DownloadItemBittorrent:
     pass
 
 
-class ManpaDownloadItemBaiduPan:
+class DownloadItemBaiduPan:
     pass
 
 
-class ManpaDownloadItemAliYunPan:
+class DownloadItemAliYunPan:
     pass
 
 

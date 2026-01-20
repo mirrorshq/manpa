@@ -35,14 +35,14 @@ __version__ = "0.0.1"
 
 __all__ = [
     'Manpa',
-    'ManpaBrowserExtensionSimple',
-    'ManpaBrowserExtensionTamperMonkey',
-    'ManpaDownloadItemGeneralFile',
-    'ManpaDownloadItemGeneralDir',
-    'ManpaDownloadItemRsync',
-    'ManpaDownloadItemBittorrent',
-    'ManpaDownloadItemBaiduPan',
-    'ManpaDownloadItemAliYunPan',
+    'BrowserExtensionSimple',
+    'BrowserExtensionTamperMonkey',
+    'DownloadItemGeneralFile',
+    'DownloadItemGeneralDir',
+    'DownloadItemRsync',
+    'DownloadItemBittorrent',
+    'DownloadItemBaiduPan',
+    'DownloadItemAliYunPan',
     'DocTemplLogin',
     'DocTemplSingleEntity',
     'DocTemplSingleEntityWithDetail',
@@ -51,28 +51,30 @@ __all__ = [
     'DocTemplDownload',
     'MultiFrameNaviMenuMain',
     'MultiFrameNaviMain',
+    'BrowserExtensionException',
     'InterceptionDetectedException',
 ]
 
 from .manpa import Manpa
 
-from .manpa_browser_extension import ManpaBrowserExtensionSimple
-from .manpa_browser_extension import ManpaBrowserExtensionTamperMonkey
+from ._browser_extension import BrowserExtensionSimple
+from ._browser_extension import BrowserExtensionTamperMonkey
 
-from .manpa_downloader import ManpaDownloadItemGeneralFile
-from .manpa_downloader import ManpaDownloadItemGeneralDir
-from .manpa_downloader import ManpaDownloadItemRsync
-from .manpa_downloader import ManpaDownloadItemBittorrent
-from .manpa_downloader import ManpaDownloadItemBaiduPan
-from .manpa_downloader import ManpaDownloadItemAliYunPan
+from ._downloader import DownloadItemGeneralFile
+from ._downloader import DownloadItemGeneralDir
+from ._downloader import DownloadItemRsync
+from ._downloader import DownloadItemBittorrent
+from ._downloader import DownloadItemBaiduPan
+from ._downloader import DownloadItemAliYunPan
 
-from .manpa_doctempl import DocTemplLogin
-from .manpa_doctempl import DocTemplSingleEntity
-from .manpa_doctempl import DocTemplSingleEntityWithDetail
-from .manpa_doctempl import DocTemplEntityList
-from .manpa_doctempl import DocTemplEntityListWithDetail
-from .manpa_doctempl import DocTemplDownload
-from .manpa_doctempl import MultiFrameNaviMain
-from .manpa_doctempl import MultiFrameNaviMenuMain
+from ._doctempl import DocTemplLogin
+from ._doctempl import DocTemplSingleEntity
+from ._doctempl import DocTemplSingleEntityWithDetail
+from ._doctempl import DocTemplEntityList
+from ._doctempl import DocTemplEntityListWithDetail
+from ._doctempl import DocTemplDownload
+from ._doctempl import MultiFrameNaviMain
+from ._doctempl import MultiFrameNaviMenuMain
 
-from .manpa_exception import InterceptionDetectedException
+from ._exception import BrowserExtensionException
+from ._exception import InterceptionDetectedException
