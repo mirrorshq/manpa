@@ -129,6 +129,9 @@ class ManpaBrowserExtensionSimple(ManpaBrowserExtensionBase):
 
 class ManpaBrowserExtensionTamperMonkey(ManpaBrowserExtensionBase):
 
+    def __init__(self, userScriptList):
+        self._userScriptList = userScriptList
+
     def _init(self, browser):
         if browser == "chromium":
             super()._init(browser, "gcalenpjmijncebpfijmoaglllgpjagf")
@@ -136,3 +139,30 @@ class ManpaBrowserExtensionTamperMonkey(ManpaBrowserExtensionBase):
             assert False
         else:
             assert False
+
+    def _configure(self, driver):
+        assert len(self._userScriptList) <= 1
+
+        driver.uc_open(f"chrome-extension://{extension_id}/options.html#nav=new-user-script+editor")
+        WebDriverWait(driver, 10).until(
+            EC.presence_of_element_located((By.CSS_SELECTOR, ".CodeMirror"))
+        )
+
+
+
+
+
+with open("Recaptcha.txt", "r", encoding="utf-8") as file: # Here You Replace Recaptcha.txt to your script in text file (if you have JS file then copy the content to txt file and then use)
+    new_text = file.read()
+
+driver.execute_script("""
+    var editor = document.querySelector('.CodeMirror').CodeMirror;
+    editor.setValue(arguments[0]);
+    editor.refresh();
+""", new_text)
+
+time.sleep(1)
+
+# Saving The Script 
+actions = ActionChains(driver)
+actions.key_down(Keys.CONTROL).send_keys('s').key_up(Keys.CONTROL).perform()

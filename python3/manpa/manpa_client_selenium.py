@@ -533,6 +533,43 @@ class ManpaSeleniumWebDriver:
         else:
             assert False
 
+    def __extensionsManagerGetDevModeSwitchElement(self):
+        wait = WebDriverWait(self._driver, 10)
+
+        extensions_manager = wait.until(EC.presence_of_element_located((By.TAG_NAME, "extensions-manager")))
+
+        shadow_root1 = self._driver.execute_script("return arguments[0].shadowRoot", extensions_manager)
+
+        shadow_root2 = shadow_root1.find_element(By.CSS_SELECTOR, '#toolbar')
+        shadow_root2 = self._driver.execute_script("return arguments[0].shadowRoot", shadow_root2)
+
+        shadow_root3 = shadow_root2.find_element(By.CSS_SELECTOR, '#devMode')
+
+        return shadow_root3
+
+    def __extensionsManagerGetAllExtensionsElements(self):
+        wait = WebDriverWait(self._driver, 10)
+
+        extensions_manager = wait.until(EC.presence_of_element_located((By.TAG_NAME, "extensions-manager")))
+
+        shadow_root1 = self._driver.execute_script("return arguments[0].shadowRoot", extensions_manager)
+
+        view_manager = shadow_root1.find_element(By.ID, "items-list")
+
+        shadow_root2 = driver.execute_script("return arguments[0].shadowRoot", view_manager)
+
+        extensions = shadow_root2.find_element(By.CSS_SELECTOR,"#extensions-section > div")
+
+        return extensions.find_elements(By.XPATH,".//*")
+
+    def __extensionsManagerRefreshExtension(self, extensionElement):
+        shadow_root4 = driver.execute_script("return arguments[0].shadowRoot", extensionElement)
+        reload_extension = shadow_root4.find_element(By.CSS_SELECTOR,"#dev-reload-button")
+        reload_extension.click()
+
+    def __extensionsManagerGetExtensionId(self, extensionElement):
+        return extensionElement.get_attribute("id")
+
     def __getattr__(self, attr):
         if attr in ["get", "switch_to", "window_handles"]:
             raise AttributeError(f"'{self.__class__.name}' object has no attribute '{attr}'")       # ugly, from PEP-562, a string which is same as system error message
