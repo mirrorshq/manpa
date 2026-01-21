@@ -50,20 +50,19 @@ class UserScriptBase(abc.ABC):
 class UserScriptBaiduYun(UserScriptBase):
 
     def __init__(self, strip=False):
-        self._strip = strip
-        if self._strip:
+        if strip:
             super().__init__("baiduyun-stripped")
         else:
             super().__init__("baiduyun")
 
     @property
     def main_filename(self):
-        return "baiduyun.user.js"
+        return os.path.join(self._id, "baiduyun.user.js")
 
     def _prepare(self, cache_dir):
         url = mrget.target_urls("mirror://github/yutaoxie/baiduyun")[0]
-        ManpaUtil.gitPull(cache_dir, reclone_on_failure=True, clone_url=url)
+        ManpaUtil.gitPull(os.path.join(cache_dir, self._id), reclone_on_failure=True, clone_url=url)
 
-        if self._strip:
+        if "stripped" in self._id:
             # FIXME
             pass
