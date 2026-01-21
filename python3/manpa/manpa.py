@@ -87,8 +87,11 @@ class Manpa:
         else:
             self._cacheDir = self._tmpDir
 
-        self._cacheExtensionDir = os.path.join(self._cacheDir, "extension")
+        self._cacheExtensionDir = os.path.join(self._cacheDir, "extensions")
         os.makedirs(self._cacheExtensionDir, exist_ok=True)
+
+        self._cacheUserScriptDir = os.path.join(self._cacheDir, "user-scripts")
+        os.makedirs(self._cacheUserScriptDir, exist_ok=True)
 
         self._videoLogFile = videoLogFile
         self._isDebug = isDebug

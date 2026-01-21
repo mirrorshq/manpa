@@ -142,6 +142,11 @@ class BrowserExtensionTamperMonkey(BrowserExtensionBase):
         else:
             assert False
 
+    def _prepare(self, cache_dir):
+        super()._prepare(cache_dir)
+        for u in self._userScriptList:
+            u._prepare(cache_dir)
+
     def _configure(self, driver):
         assert len(self._userScriptList) <= 1
 
