@@ -27,11 +27,13 @@ import io
 import PIL
 import cv2
 import time
+import json
 import numpy
 import selenium
 import selenium.webdriver
 import threading
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as EC
 from ._util import ManpaUtil, SeleniumUtil
 from ._downloader import DownloadItemGeneralFile
 from ._exception import InterceptionDetectedException
@@ -534,7 +536,7 @@ class ManpaSeleniumWebDriver:
             assert False
 
     def __extensionsManagerGetDevModeSwitchElement(self):
-        wait = WebDriverWait(self._driver, 10)
+        wait = selenium.webdriver.support.ui.WebDriverWait(self._driver, 10)
 
         extensions_manager = wait.until(EC.presence_of_element_located((By.TAG_NAME, "extensions-manager")))
 
@@ -548,7 +550,7 @@ class ManpaSeleniumWebDriver:
         return shadow_root3
 
     def __extensionsManagerGetAllExtensionsElements(self):
-        wait = WebDriverWait(self._driver, 10)
+        wait = selenium.webdriver.support.ui.WebDriverWait(self._driver, 10)
 
         extensions_manager = wait.until(EC.presence_of_element_located((By.TAG_NAME, "extensions-manager")))
 
@@ -556,15 +558,15 @@ class ManpaSeleniumWebDriver:
 
         view_manager = shadow_root1.find_element(By.ID, "items-list")
 
-        shadow_root2 = driver.execute_script("return arguments[0].shadowRoot", view_manager)
+        shadow_root2 = self._driver.execute_script("return arguments[0].shadowRoot", view_manager)
 
-        extensions = shadow_root2.find_element(By.CSS_SELECTOR,"#extensions-section > div")
+        extensions = shadow_root2.find_element(By.CSS_SELECTOR, "#extensions-section > div")
 
-        return extensions.find_elements(By.XPATH,".//*")
+        return extensions.find_elements(By.XPATH, ".//*")
 
     def __extensionsManagerRefreshExtension(self, extensionElement):
-        shadow_root4 = driver.execute_script("return arguments[0].shadowRoot", extensionElement)
-        reload_extension = shadow_root4.find_element(By.CSS_SELECTOR,"#dev-reload-button")
+        shadow_root4 = self._driver.execute_script("return arguments[0].shadowRoot", extensionElement)
+        reload_extension = shadow_root4.find_element(By.CSS_SELECTOR, "#dev-reload-button")
         reload_extension.click()
 
     def __extensionsManagerGetExtensionId(self, extensionElement):
