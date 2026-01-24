@@ -22,6 +22,7 @@
 # THE SOFTWARE.
 
 
+import os
 import abc
 import mrget
 from ._util import ManpaUtil

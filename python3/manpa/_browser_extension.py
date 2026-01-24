@@ -23,9 +23,15 @@
 
 
 import os
+import time
 import lxml.html
 import mrget
 import pathlib
+import selenium
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.common.action_chains import ActionChains
+from selenium.webdriver.support import expected_conditions as EC
 from ._util import ManpaUtil
 from ._exception import BrowserExtensionException
 from ._user_script import UserScriptBase
@@ -153,8 +159,8 @@ class BrowserExtensionTamperMonkey(BrowserExtensionBase):
         if len(self._userScriptList) == 0:
             return
 
-        driver.uc_open("chrome-extension://%s/options.html#nav=new-user-script+editor" % (self._id))
-        WebDriverWait(driver, 10).until(
+        driver.get("chrome-extension://%s/options.html#nav=new-user-script+editor" % (self._id))
+        selenium.webdriver.support.ui.WebDriverWait(driver, 10).until(
             EC.presence_of_element_located((By.CSS_SELECTOR, ".CodeMirror"))
         )
 
@@ -167,7 +173,7 @@ class BrowserExtensionTamperMonkey(BrowserExtensionBase):
 
             time.sleep(1)
 
-            # save the script 
+            # save the script
             actions = ActionChains(driver)
             actions.key_down(Keys.CONTROL).send_keys('s').key_up(Keys.CONTROL).perform()
 
