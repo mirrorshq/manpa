@@ -136,7 +136,7 @@ class BrowserExtensionSimple(BrowserExtensionBase):
 
 class BrowserExtensionTamperMonkey(BrowserExtensionBase):
 
-    def __init__(self, user_scripts):
+    def __init__(self, user_scripts=[]):
         assert all(isinstance(x, UserScriptBase) for x in user_scripts)
         self._userScriptList = user_scripts
 
