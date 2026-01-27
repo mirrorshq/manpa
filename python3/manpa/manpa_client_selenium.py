@@ -23,20 +23,15 @@
 
 
 import os
-import io
-import PIL
-import cv2
-import time
 import json
-import numpy
 import selenium
 import selenium.webdriver
-import threading
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from ._util import ManpaUtil, SeleniumUtil
 from ._downloader import DownloadItemGeneralFile
 from ._exception import InterceptionDetectedException
+from ._selenium import InternalWebDriverOtherError, InternalWebDriverRecoverableError
 
 
 class ManpaSeleniumWebDriver:
@@ -583,72 +578,3 @@ class ManpaSeleniumWebDriver:
     def __exit__(self, type, value, traceback):
         self.dispose()
 
-
-class ManpaSeleniumWebElement:
-
-    def __init__(self, elem):
-        self._elem = elem
-
-    def mark_identified(self, message=None):
-        # FIXME
-        return
-
-    def mark_error(self, message=None):
-        # FIXME
-        return
-
-    def __getattr__(self, attr):
-        return getattr(self._elem, attr)
-
-
-class ManpaSeleniumRecordThread(threading.Thread):
-
-    def __init__(self, driver, videoLogFile):
-        self._driver = driver
-        self._videoLogFile = videoLogFile
-        self._fps = 30
-        self._bStop = False
-
-    def run(self):
-        out = None
-        if True:
-            firstFrame = self._captureFrame()
-
-            height, width, _ = firstFrame.shape
-            frameSize = (width, height)
-
-            fourcc = cv2.VideoWriter_fourcc(*'mp4v')
-            out = cv2.VideoWriter(self._videoLogFile, fourcc, self._fps, frameSize)
-
-            out.write(firstFrame)
-            del firstFrame              # release memory
-
-        while not self._bStop:
-            startTime = time.time()
-
-            frame = self._captureFrame()
-            out.write(frame)
-
-            elapsed = time.time() - startTime
-            if elapsed < 1 / self._fps:
-                time.sleep(1 / self._fps - elapsed)
-
-        out.relase()
-
-    def stop(self):
-        assert not self._bStop
-        self._bStop = True
-        self.join()
-
-    def _captureFrame(self):
-        screenshot = self._driver.get_screenshot_as_png()
-        img = PIL.Image.open(io.BytesIO(screenshot))
-        return cv2.cvtColor(numpy.array(img), cv2.COLOR_RGBA2RGB)
-
-
-class InternalWebDriverRecoverableError(Exception):
-    pass
-
-
-class InternalWebDriverOtherError(Exception):
-    pass
