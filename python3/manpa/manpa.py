@@ -33,8 +33,8 @@ import os
 import shutil
 import tempfile
 from ._util import ManpaUtil
-from .manpa_client_selenium import ManpaSeleniumWebDriver
-from .manpa_client_playwright import ManpaPlaywrightClient
+from .manpa_chrome_selenium import ManpChromiumSeleniumWebDriver
+from .manpa_chrome_playwright import ManpaChromiumPlaywrightClient
 from ._downloader import ManpaDownloader
 
 
@@ -146,12 +146,21 @@ class Manpa:
         assert False
 
     def open_browser(self, browser="chromium", extensions=[], protocol="selenium"):
-        assert browser == "chromium"
-
-        if protocol == "selenium":
-            return ManpaSeleniumWebDriver(self, extensions)
-        elif protocol == "playwright":
-            return ManpaPlaywrightClient(self)
+        if browser == "chromium":
+            if protocol == "selenium":
+                return ManpChromiumSeleniumWebDriver(self, extensions)
+            elif protocol == "playwright":
+                return ManpaChromiumPlaywrightClient(self)
+            else:
+                assert False
+        elif browser == "firefox":
+            # if protocol == "selenium":
+            #     return ManpaFirefoxSeleniumWebDriver(self, extensions)
+            # elif protocol == "playwright":
+            #     return ManpaFirefoxPlaywrightClient(self)
+            # else:
+            #     assert False
+            assert False
         else:
             assert False
 

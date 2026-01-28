@@ -28,7 +28,7 @@ from playwright.async_api import async_playwright
 from ._util import ManpaUtil
 
 
-class ManpaPlaywrightClient:
+class ManpaChromiumPlaywrightClient:
 
     def __init__(self, parent):
         self._parent = parent

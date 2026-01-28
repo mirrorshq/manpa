@@ -34,7 +34,7 @@ from ._exception import InterceptionDetectedException
 from ._selenium import InternalWebDriverOtherError, InternalWebDriverRecoverableError
 
 
-class ManpaSeleniumWebDriver:
+class ManpChromiumSeleniumWebDriver:
 
     def __init__(self, parent, extensionList):
         self._parent = parent
