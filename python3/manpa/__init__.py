@@ -56,7 +56,7 @@ __all__ = [
     'InterceptionDetectedException',
 ]
 
-from .manpa import Manpa
+from ._main import Manpa
 
 from ._browser_extension import BrowserExtensionSimple
 from ._browser_extension import BrowserExtensionTamperMonkey

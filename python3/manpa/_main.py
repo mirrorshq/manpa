@@ -33,8 +33,8 @@ import os
 import shutil
 import tempfile
 from ._util import ManpaUtil
-from .manpa_chrome_selenium import ManpChromiumSeleniumWebDriver
-from .manpa_chrome_playwright import ManpaChromiumPlaywrightClient
+from ._main_chromium_selenium import ManpChromiumSeleniumWebDriver
+from ._main_chromium_playwright import ManpaChromiumPlaywrightClient
 from ._downloader import ManpaDownloader
 
 
