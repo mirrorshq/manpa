@@ -62,7 +62,8 @@ class UserScriptBaiduYun(UserScriptBase):
 
     def _prepare(self, cache_dir):
         url = mrget.target_urls("mirror://github/yutaoxie/baiduyun")[0]
-        ManpaUtil.gitPull(os.path.join(cache_dir, self._id), reclone_on_failure=True, clone_url=url)
+        dirPath = os.path.join(cache_dir, self._id)
+        ManpaUtil.gitPull(dirPath, reclone_on_failure=True, clone_url=url, quiet=True)
 
         if "stripped" in self._id:
             # FIXME
