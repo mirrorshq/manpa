@@ -26,6 +26,7 @@ import os
 import time
 import lxml.html
 import mrget
+import urllib.request
 import pathlib
 import selenium
 from selenium.webdriver.common.by import By
@@ -79,11 +80,12 @@ class BrowserExtensionBase:
         # prepare before running browser
 
         if self._browser == "chromium":
-            url = mrget.target_urls("mirror://chromewebstore/detail/%s" % (self._id))[0]
             fullfn = os.path.join(cache_dir, self.info_filename)
-
+            req = urllib.request.Request(                                                       # it sucks that some chromewebstore mirror (e.g. https://chromewebstore.xi-xu.me) only accepts limited user-agent
+                    mrget.target_urls("mirror://chromewebstore/detail/%s" % (self._id))[0],
+                    headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3"})
             ver = None
-            for attempt, getResp in ManpaUtil.robustUrlOpen(url):
+            for attempt, getResp in ManpaUtil.robustUrlOpen(req):
                 with attempt:
                     with getResp() as resp:
                         tlist = lxml.html.parse(resp).xpath(".//div")
@@ -104,7 +106,9 @@ class BrowserExtensionBase:
                 bChanged = True
 
             if bChanged:
-                url = mrget.target_urls("mirror://chromewebstore/crx/%s" % (self._id))[0]
+                req = urllib.request.Request(                                                   # it sucks that some chromewebstore mirror (e.g. https://chromewebstore.xi-xu.me) only accepts limited user-agent
+                        mrget.target_urls("mirror://chromewebstore/crx/%s" % (self._id))[0],
+                        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3"})
                 fullfn = os.path.join(cache_dir, self.data_filename)
                 for attempt, getResp in ManpaUtil.robustUrlOpen(url):
                     with attempt:
