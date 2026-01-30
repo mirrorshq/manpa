@@ -110,7 +110,7 @@ class BrowserExtensionBase:
                         mrget.target_urls("mirror://chromewebstore/crx/%s" % (self._id))[0],
                         headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3"})
                 fullfn = os.path.join(cache_dir, self.data_filename)
-                for attempt, getResp in ManpaUtil.robustUrlOpen(url):
+                for attempt, getResp in ManpaUtil.robustUrlOpen(req):
                     with attempt:
                         with getResp() as resp:
                             with open(fullfn, "wb") as f:
