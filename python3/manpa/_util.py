@@ -104,6 +104,14 @@ class SeleniumUtil:
 
 class ManpaUtil:
 
+    @staticmethod
+    def copyStream(f, f2):
+        while True:
+            chunk = f.read(4096)
+            if not chunk:
+                break
+            f2.write(chunk)
+
     @classmethod
     def robustUrlOpen(cls, *kargs, **kwargs):
         assert "timeout" not in kwargs

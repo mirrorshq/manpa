@@ -114,8 +114,7 @@ class BrowserExtensionBase:
                     with attempt:
                         with getResp() as resp:
                             with open(fullfn, "wb") as f:
-                                for chunk in resp.read(4096):
-                                    f.write(chunk)
+                                ManpaUtil.copyStream(resp, f)
 
             return
 
