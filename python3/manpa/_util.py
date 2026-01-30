@@ -108,8 +108,6 @@ class ManpaUtil:
     def robustUrlOpen(cls, *kargs, **kwargs):
         assert "timeout" not in kwargs
 
-        print("robustUrlOpen", kargs, kwargs)
-
         timeoutSeconds = 60
         tryCount, retryWaitSeconds = cls._parseWgetrc()
 
