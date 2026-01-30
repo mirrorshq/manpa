@@ -81,6 +81,7 @@ class BrowserExtensionBase:
         # prepare before running browser
 
         if self._browser == "chromium":
+            # fetch info from chrome web store
             fullfn = os.path.join(cache_dir, self.info_filename)
             req = urllib.request.Request(                                                       # it sucks that some chromewebstore mirror (e.g. https://chromewebstore.xi-xu.me) only accepts limited user-agent
                     mrget.target_urls("mirror://chromewebstore/detail/%s" % (self._id))[0],
@@ -97,12 +98,13 @@ class BrowserExtensionBase:
                         if ver is None:
                             raise BrowserExtensionException("cannot find version for %s extension")
 
-
+            # construct info structure
             data = {
                 "version": ver,
             }
             dataStr = json.dumps(data, indent=4)
 
+            # compare and save info file
             bChanged = False
             try:
                 if dataStr != pathlib.Path(fullfn).read_text():
@@ -112,6 +114,7 @@ class BrowserExtensionBase:
                 pathlib.Path(fullfn).write_text(dataStr)
                 bChanged = True
 
+            # download crx file if neccessary
             if bChanged:
                 req = urllib.request.Request(                                                   # it sucks that some chromewebstore mirror (e.g. https://chromewebstore.xi-xu.me) only accepts limited user-agent
                         mrget.target_urls("mirror://chromewebstore/crx/%s" % (self._id))[0],
