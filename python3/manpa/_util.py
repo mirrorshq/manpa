@@ -34,6 +34,7 @@ import pygit2
 import random
 import socket
 import urllib.error
+import urllib.request
 import pathlib
 import tenacity
 import selenium
