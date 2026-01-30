@@ -31,7 +31,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from ._util import ManpaUtil, SeleniumUtil
 from ._downloader import DownloadItemGeneralFile
 from ._exception import InterceptionDetectedException
-from ._selenium import InternalWebDriverOtherError, InternalWebDriverRecoverableError
+from ._selenium import SeleniumRecordThread, InternalWebDriverOtherError, InternalWebDriverRecoverableError
 
 
 class ManpChromiumSeleniumWebDriver:
@@ -118,7 +118,7 @@ class ManpChromiumSeleniumWebDriver:
             self._driver = selenium.webdriver.Chrome(options=options)
 
             # create video record thread
-            self._recordThread = ManpaSeleniumRecordThread(self._driver, self._parent._videoLogFile)
+            self._recordThread = SeleniumRecordThread(self._driver, self._parent._videoLogFile)
             self._recordThread.start()
 
             # install and configure extensions
@@ -577,4 +577,3 @@ class ManpChromiumSeleniumWebDriver:
 
     def __exit__(self, type, value, traceback):
         self.dispose()
-

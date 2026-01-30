@@ -47,7 +47,7 @@ class ManpaSeleniumWebElement:
         return getattr(self._elem, attr)
 
 
-class ManpaSeleniumRecordThread(threading.Thread):
+class SeleniumRecordThread(threading.Thread):
 
     def __init__(self, driver, videoLogFile):
         self._driver = driver
