@@ -23,6 +23,7 @@
 
 
 import os
+import json
 import time
 import lxml.html
 import mrget
@@ -96,13 +97,19 @@ class BrowserExtensionBase:
                         if ver is None:
                             raise BrowserExtensionException("cannot find version for %s extension")
 
+
+            data = {
+                "version": ver,
+            }
+            dataStr = json.dumps(data, indent=4)
+
             bChanged = False
             try:
-                if ver != pathlib.Path(fullfn).read_text():
-                    pathlib.Path(fullfn).write_text(ver)
+                if dataStr != pathlib.Path(fullfn).read_text():
+                    pathlib.Path(fullfn).write_text(dataStr)
                     bChanged = True
             except FileNotFoundError:
-                pathlib.Path(fullfn).write_text(ver)
+                pathlib.Path(fullfn).write_text(dataStr)
                 bChanged = True
 
             if bChanged:
