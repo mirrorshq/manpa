@@ -115,7 +115,7 @@ class ManpChromiumSeleniumWebDriver:
                 options.add_experimental_option("prefs", prefs)
 
             # create webdriver object (start chromium process)
-            self._driver = selenium.webdriver.Chrome(options=options)
+            self._driver = selenium.webdriver.Chrome(service=selenium.webdriver.chrome.service.Service("/usr/bin/chromedriver"), options=options)
 
             # create video record thread
             self._recordThread = SeleniumRecordThread(self._driver, self._parent._videoLogFile)
