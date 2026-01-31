@@ -50,6 +50,7 @@ class ManpaSeleniumWebElement:
 class SeleniumRecordThread(threading.Thread):
 
     def __init__(self, driver, videoLogFile):
+        super().__init__()
         self._driver = driver
         self._videoLogFile = videoLogFile
         self._fps = 30
