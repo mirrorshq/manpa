@@ -80,7 +80,7 @@ class SeleniumRecordThread(threading.Thread):
             if elapsed < 1 / self._fps:
                 time.sleep(1 / self._fps - elapsed)
 
-        out.relase()
+        out.release()
 
     def stop(self):
         assert not self._bStop
