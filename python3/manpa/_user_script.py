@@ -31,8 +31,9 @@ from ._util import ManpaUtil
 class UserScriptBase(abc.ABC):
 
     def __init__(self):
-        self._id = None
         self._parent = None
+        self._id = None
+        self._mainFilename = None
         self._cacheDir = None
 
     @property
@@ -40,13 +41,17 @@ class UserScriptBase(abc.ABC):
         return self._id
 
     @property
-    @abc.abstractmethod
     def main_filename(self):
-        pass
+        return self._mainFilename
 
-    def _init(self, parent, id):
+    @property
+    def main_filepath(self):
+        return os.path.join(self._cacheDir, self._mainFilename)
+
+    def _init(self, parent, id, main_filename):
         self._parent = parent
         self._id = id
+        self._mainFilename = main_filename
         self._cacheDir = os.path.join(self._parent._cacheUserScriptDir, self._id)
 
     @abc.abstractmethod
@@ -61,15 +66,11 @@ class UserScriptBaiduYun(UserScriptBase):
         super().__init__()
         self._bStrip = strip
 
-    @property
-    def main_filename(self):
-        return os.path.join(self._id, "baiduyun.user.js")
-
     def _init(self, parent):
         if not self._bStrip:
-            super()._init(parent, "baiduyun")
+            super()._init(parent, "baiduyun", "baiduyun.user.js")
         else:
-            super()._init(parent, "baiduyun-stripped")
+            super()._init(parent, "baiduyun-stripped", "baiduyun.user.js")
 
     def _prepare(self):
         url = mrget.target_urls("mirror://github/yutaoxie/baiduyun")[0]

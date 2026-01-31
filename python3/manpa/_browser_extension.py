@@ -29,7 +29,6 @@ import lxml.html
 import mrget
 import urllib.request
 import pathlib
-import selenium
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.common.action_chains import ActionChains
@@ -186,12 +185,12 @@ class BrowserExtensionTamperMonkey(BrowserExtensionBase):
             EC.presence_of_element_located((By.CSS_SELECTOR, ".CodeMirror"))
         )
 
-        for fullfn in self._userScriptList:
+        for obj in self._userScriptList:
             driver.execute_script("""
                 var editor = document.querySelector('.CodeMirror').CodeMirror;
                 editor.setValue(arguments[0]);
                 editor.refresh();
-            """, pathlib.Path(fullfn).read_text())
+            """, pathlib.Path(obj.main_filepath).read_text())
 
             time.sleep(1)
 
