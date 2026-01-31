@@ -77,13 +77,13 @@ class BrowserExtensionBase:
         self._browser = browser
         self._id = id
 
-    def _prepare(self, cache_dir):
+    def _prepare(self):
         # prepare before running browser
 
         if self._browser == "chromium":
             # fetch info from chrome web store
-            fullfn = os.path.join(cache_dir, self.info_filename)
-            req = urllib.request.Request(                                                       # it sucks that some chromewebstore mirror (e.g. https://chromewebstore.xi-xu.me) only accepts limited user-agent
+            fullfn = os.path.join(self._browser._parent._cacheExtensionDir, self.info_filename)
+            req = urllib.request.Request(                                                               # it sucks that some chromewebstore mirror (e.g. https://chromewebstore.xi-xu.me) only accepts limited user-agent
                     mrget.target_urls("mirror://chromewebstore/detail/%s" % (self._id))[0],
                     headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3"})
             ver = None
@@ -116,10 +116,10 @@ class BrowserExtensionBase:
 
             # download crx file if neccessary
             if bChanged:
-                req = urllib.request.Request(                                                   # it sucks that some chromewebstore mirror (e.g. https://chromewebstore.xi-xu.me) only accepts limited user-agent
+                fullfn = os.path.join(self._browser._parent._cacheExtensionDir, self.data_filename)
+                req = urllib.request.Request(                                                           # it sucks that some chromewebstore mirror (e.g. https://chromewebstore.xi-xu.me) only accepts limited user-agent
                         mrget.target_urls("mirror://chromewebstore/crx/%s" % (self._id))[0],
                         headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3"})
-                fullfn = os.path.join(cache_dir, self.data_filename)
                 for attempt, getResp in ManpaUtil.robustUrlOpen(req):
                     with attempt:
                         with getResp() as resp:
@@ -141,6 +141,7 @@ class BrowserExtensionBase:
 class BrowserExtensionSimple(BrowserExtensionBase):
 
     def __init__(self, id_dict):
+        super().__init__()
         self._idict = id_dict
 
     def _init(self, browser):
@@ -151,6 +152,7 @@ class BrowserExtensionTamperMonkey(BrowserExtensionBase):
 
     def __init__(self, user_scripts=[]):
         assert all(isinstance(x, UserScriptBase) for x in user_scripts)
+        super().__init__()
         self._userScriptList = user_scripts
 
     def _init(self, browser):
@@ -161,10 +163,14 @@ class BrowserExtensionTamperMonkey(BrowserExtensionBase):
         else:
             assert False
 
-    def _prepare(self, cache_dir):
-        super()._prepare(cache_dir)
+        # also initialize user script objects
         for u in self._userScriptList:
-            u._prepare(cache_dir)
+            u._init(browser)
+
+    def _prepare(self):
+        super()._prepare()
+        for u in self._userScriptList:
+            u._prepare()
 
     def _configure(self, driver):
         assert len(self._userScriptList) <= 1

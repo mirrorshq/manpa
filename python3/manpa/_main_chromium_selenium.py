@@ -53,8 +53,8 @@ class ManpChromiumSeleniumWebDriver:
 
             # initialize and download extensions
             for e in extensionList:
-                e._init("chromium")
-                e._prepare(self._parent._cacheExtensionDir)
+                e._init(self._parent._cacheExtensionDir, "chromium")
+                e._prepare()
 
             # write initial configuration for running chrome
             # FIXME

@@ -30,8 +30,10 @@ from ._util import ManpaUtil
 
 class UserScriptBase(abc.ABC):
 
-    def __init__(self, id):
-        self._id = id
+    def __init__(self):
+        self._id = None
+        self._browser = None
+        self._cacheDir = None
 
     @property
     def id(self):
@@ -42,8 +44,13 @@ class UserScriptBase(abc.ABC):
     def main_filename(self):
         pass
 
+    def _init(self, browser, id):
+        self._browser = browser
+        self._id = id
+        self._cacheDir = os.path.join(self._borwser._parent._cacheUserScriptDir, self._id)
+
     @abc.abstractmethod
-    def _prepare(self, cache_dir):
+    def _prepare(self):
         # prepare before running browser
         pass
 
@@ -51,19 +58,22 @@ class UserScriptBase(abc.ABC):
 class UserScriptBaiduYun(UserScriptBase):
 
     def __init__(self, strip=False):
-        if strip:
-            super().__init__("baiduyun-stripped")
-        else:
-            super().__init__("baiduyun")
+        super().__init__()
+        self._bStrip = strip
 
     @property
     def main_filename(self):
         return os.path.join(self._id, "baiduyun.user.js")
 
-    def _prepare(self, cache_dir):
+    def _init(self, browser):
+        if not self._bStrip:
+            super()._init(browser, "baiduyun")
+        else:
+            super()._init(browser, "baiduyun-stripped")
+
+    def _prepare(self):
         url = mrget.target_urls("mirror://github/yutaoxie/baiduyun")[0]
-        dirPath = os.path.join(cache_dir, self._id)
-        ManpaUtil.gitPull(dirPath, reclone_on_failure=True, clone_url=url, quiet=True)
+        ManpaUtil.gitPull(self._cacheDir, reclone_on_failure=True, clone_url=url, quiet=True)
 
         if "stripped" in self._id:
             # FIXME
