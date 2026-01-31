@@ -125,7 +125,7 @@ class ManpChromiumSeleniumWebDriver:
             if len(extensionList) > 0:
                 self._driver.get("chrome://extensions/")
                 for e in extensionList:
-                    e._configure()
+                    e._configure(self._driver)
 
             # open download tab
             self._driver.get("chrome://downloads/")

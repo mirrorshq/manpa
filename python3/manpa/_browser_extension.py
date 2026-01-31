@@ -135,7 +135,7 @@ class BrowserExtensionBase:
 
         assert False
 
-    def _configure(self):
+    def _configure(self, driver):
         # configure extension
         pass
 
