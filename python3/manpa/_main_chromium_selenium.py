@@ -28,6 +28,7 @@ import selenium
 import selenium.webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
 from ._util import ManpaUtil, SeleniumUtil
 from ._downloader import DownloadItemGeneralFile
 from ._exception import InterceptionDetectedException
@@ -531,7 +532,7 @@ class ManpChromiumSeleniumWebDriver:
             assert False
 
     def __extensionsManagerGetDevModeSwitchElement(self):
-        wait = selenium.webdriver.support.ui.WebDriverWait(self._driver, 10)
+        wait = WebDriverWait(self._driver, 10)
 
         extensions_manager = wait.until(EC.presence_of_element_located((By.TAG_NAME, "extensions-manager")))
 
@@ -545,7 +546,7 @@ class ManpChromiumSeleniumWebDriver:
         return shadow_root3
 
     def __extensionsManagerGetAllExtensionsElements(self):
-        wait = selenium.webdriver.support.ui.WebDriverWait(self._driver, 10)
+        wait = WebDriverWait(self._driver, 10)
 
         extensions_manager = wait.until(EC.presence_of_element_located((By.TAG_NAME, "extensions-manager")))
 
