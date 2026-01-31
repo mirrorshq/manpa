@@ -23,8 +23,8 @@
 
 
 import io
-import PIL
 import cv2
+import PIL.Image
 import time
 import numpy
 import threading
