@@ -203,15 +203,7 @@ class ManpaUtil:
 
     @staticmethod
     def getRandomUserAgent():
-        try:
-            dbPath = "/usr/share/fake-useragent-db/fake_useragent_db.json"
-            if os.path.exists(dbPath):
-                # we don't want fake_useragent access internet
-                return fake_useragent.UserAgent(use_external_data=True, cache_path=dbPath).random
-            else:
-                return fake_useragent.UserAgent().random
-        except fake_useragent.errors.FakeUserAgentError:
-            return None
+        return fake_useragent.UserAgent(platforms='desktop').random
 
     @staticmethod
     def waitRandomTime(waitType):
