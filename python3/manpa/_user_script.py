@@ -32,7 +32,7 @@ class UserScriptBase(abc.ABC):
 
     def __init__(self):
         self._id = None
-        self._browser = None
+        self._parent = None
         self._cacheDir = None
 
     @property
@@ -44,10 +44,10 @@ class UserScriptBase(abc.ABC):
     def main_filename(self):
         pass
 
-    def _init(self, browser, id):
-        self._browser = browser
+    def _init(self, parent, id):
+        self._parent = parent
         self._id = id
-        self._cacheDir = os.path.join(self._borwser._parent._cacheUserScriptDir, self._id)
+        self._cacheDir = os.path.join(self._parent._cacheUserScriptDir, self._id)
 
     @abc.abstractmethod
     def _prepare(self):
@@ -65,11 +65,11 @@ class UserScriptBaiduYun(UserScriptBase):
     def main_filename(self):
         return os.path.join(self._id, "baiduyun.user.js")
 
-    def _init(self, browser):
+    def _init(self, parent):
         if not self._bStrip:
-            super()._init(browser, "baiduyun")
+            super()._init(parent, "baiduyun")
         else:
-            super()._init(browser, "baiduyun-stripped")
+            super()._init(parent, "baiduyun-stripped")
 
     def _prepare(self):
         url = mrget.target_urls("mirror://github/yutaoxie/baiduyun")[0]

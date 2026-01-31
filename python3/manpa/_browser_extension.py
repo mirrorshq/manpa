@@ -42,6 +42,7 @@ from ._user_script import UserScriptBase
 class BrowserExtensionBase:
 
     def __init__(self):
+        self._parent = None
         self._browser = None
         self._id = None
         self._fn = None
@@ -71,9 +72,10 @@ class BrowserExtensionBase:
         else:
             assert False
 
-    def _init(self, browser, id, filename=None):
+    def _init(self, parent, browser, id, filename=None):
         # initialize object
 
+        self._parent = parent
         self._browser = browser
         self._id = id
 
@@ -82,7 +84,7 @@ class BrowserExtensionBase:
 
         if self._browser == "chromium":
             # fetch info from chrome web store
-            fullfn = os.path.join(self._browser._parent._cacheExtensionDir, self.info_filename)
+            fullfn = os.path.join(self._parent._cacheExtensionDir, self.info_filename)
             req = urllib.request.Request(                                                               # it sucks that some chromewebstore mirror (e.g. https://chromewebstore.xi-xu.me) only accepts limited user-agent
                     mrget.target_urls("mirror://chromewebstore/detail/%s" % (self._id))[0],
                     headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3"})
@@ -116,7 +118,7 @@ class BrowserExtensionBase:
 
             # download crx file if neccessary
             if bChanged:
-                fullfn = os.path.join(self._browser._parent._cacheExtensionDir, self.data_filename)
+                fullfn = os.path.join(self._parent._cacheExtensionDir, self.data_filename)
                 req = urllib.request.Request(                                                           # it sucks that some chromewebstore mirror (e.g. https://chromewebstore.xi-xu.me) only accepts limited user-agent
                         mrget.target_urls("mirror://chromewebstore/crx/%s" % (self._id))[0],
                         headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3"})
@@ -144,8 +146,8 @@ class BrowserExtensionSimple(BrowserExtensionBase):
         super().__init__()
         self._idict = id_dict
 
-    def _init(self, browser):
-        super()._init(browser, self._idict[browser])
+    def _init(self, parent, browser):
+        super()._init(parent, browser, self._idict[browser])
 
 
 class BrowserExtensionTamperMonkey(BrowserExtensionBase):
@@ -155,9 +157,9 @@ class BrowserExtensionTamperMonkey(BrowserExtensionBase):
         super().__init__()
         self._userScriptList = user_scripts
 
-    def _init(self, browser):
+    def _init(self, parent, browser):
         if browser == "chromium":
-            super()._init(browser, "gcalenpjmijncebpfijmoaglllgpjagf")
+            super()._init(parent, browser, "gcalenpjmijncebpfijmoaglllgpjagf")
         elif browser == "firefox":
             assert False
         else:
@@ -165,7 +167,7 @@ class BrowserExtensionTamperMonkey(BrowserExtensionBase):
 
         # also initialize user script objects
         for u in self._userScriptList:
-            u._init(browser)
+            u._init(parent)
 
     def _prepare(self):
         super()._prepare()
