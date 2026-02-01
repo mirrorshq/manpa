@@ -150,7 +150,8 @@ class ManpChromiumSeleniumWebDriver:
                     for i in ManpaUtil.sleepyZeroToMax(0, "1"):
                         extensionsManagerElement = self.__extensionsManagerGetRootElement()
                         if extensionsManagerElement is not None:
-                            self.__extensionsManagerExtensionDetailGetAllowUserScriptsSwitchElement(extensionsManagerElement).click()
+                            elem = self.__extensionsManagerExtensionDetailGetAllowUserScriptsSwitchElement(extensionsManagerElement)
+                            self._click(elem)
                             break
                         if i >= 1:
                             self._parent._warnCallback("Extension detail tab has been loading for %d seconds." % (i))
@@ -609,8 +610,9 @@ class ManpChromiumSeleniumWebDriver:
     def __extensionsManagerExtensionDetailGetAllowUserScriptsSwitchElement(self, theRootElement):
         shadow_root1 = self._driver.execute_script("return arguments[0].shadowRoot", theRootElement)
         shadow_root2 = self._driver.execute_script("return arguments[0].querySelector('extensions-detail-view').shadowRoot", shadow_root1)
-        shadow_root3 = self._driver.execute_script("return arguments[0].querySelector('#allow-user-scripts').shadowRoot", shadow_root2)
-        return shadow_root3.find_element(By.CSS_SELECTOR, "#crToggle")
+        return shadow_root2.find_element(By.CSS_SELECTOR, "#allow-user-scripts")
+        # shadow_root3 = self._driver.execute_script("return arguments[0].querySelector('#allow-user-scripts').shadowRoot", shadow_root2)
+        # return shadow_root3.find_element(By.CSS_SELECTOR, "#crToggle")
 
     def __getattr__(self, attr):
         if attr in ["get", "switch_to", "window_handles"]:
