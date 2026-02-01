@@ -186,6 +186,7 @@ class BrowserExtensionTamperMonkey(BrowserExtensionBase):
         while True:
             time.sleep(1)
             if len(driver.window_handles) > 1:
+                driver.switch_to.window(driver.window_handles[-1])
                 driver.close()
                 break
 
