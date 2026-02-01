@@ -23,6 +23,7 @@
 
 
 import os
+import re
 import json
 import time
 import lxml.html
@@ -46,6 +47,7 @@ class BrowserExtensionBase:
         self._browser = None
         self._id = None
         self._allowUserScripts = None
+        self._skipHomepageUrlPattern = None
 
     @property
     def browser(self):
@@ -72,13 +74,14 @@ class BrowserExtensionBase:
         else:
             assert False
 
-    def _init(self, parent, browser, id, allow_user_scripts):
+    def _init(self, parent, browser, id, allow_user_scripts, skip_homepage_url_pattern):
         # initialize object
 
         self._parent = parent
         self._browser = browser
         self._id = id
         self._allowUserScripts = bool(allow_user_scripts)
+        self._skipHomepageUrlPattern = skip_homepage_url_pattern
 
     def _prepare(self):
         # prepare before running browser
@@ -160,7 +163,7 @@ class BrowserExtensionSimple(BrowserExtensionBase):
         self._idict = id_dict
 
     def _init(self, parent, browser):
-        super()._init(parent, browser, self._idict[browser], False)
+        super()._init(parent, browser, self._idict[browser], False, None)
 
 
 class BrowserExtensionTamperMonkey(BrowserExtensionBase):
@@ -172,7 +175,7 @@ class BrowserExtensionTamperMonkey(BrowserExtensionBase):
 
     def _init(self, parent, browser):
         if browser == "chromium":
-            super()._init(parent, browser, "gcalenpjmijncebpfijmoaglllgpjagf", True)
+            super()._init(parent, browser, "gcalenpjmijncebpfijmoaglllgpjagf", True, re.escape("https://www.tampermonkey.net"))
         elif browser == "firefox":
             assert False
         else:

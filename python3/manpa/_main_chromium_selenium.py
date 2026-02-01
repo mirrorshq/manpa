@@ -23,7 +23,9 @@
 
 
 import os
+import re
 import json
+import time
 import selenium
 import selenium.webdriver
 from selenium.webdriver.common.by import By
@@ -123,6 +125,22 @@ class ManpChromiumSeleniumWebDriver:
             # FIXME: it seems that self._driver.get_screenshot_as_png() can only capture the active tab, I'd like to capture the whole browser window
             # self._recordThread = SeleniumRecordThread(self._driver, self._parent._videoLogFile)
             # self._recordThread.start()
+
+            # some extensions have auto homepage, skip them
+            tlist = [e._skipHomepageUrlPattern + "/?" for e in extensionList if e._skipHomepageUrlPattern is not None]
+            if len(tlist) > 0:
+                while len(tlist) > 0:
+                    time.sleep(1)
+                    self._driver.switch_to.window(self._driver.window_handles[-1])
+                    for pattern in list(tlist):
+                        if re.fullmatch(pattern, self._driver.current_url):
+                            if len(self._driver.window_handles) > 1:
+                                self._driver.close()
+                            else:
+                                self._driver.get("about:blank")
+                            tlist.remove(pattern)
+                            break
+                self._driver.switch_to.window(self._driver.window_handles[-1])
 
             # configure extensions
             for e in extensionList:
