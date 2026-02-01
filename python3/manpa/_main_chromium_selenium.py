@@ -144,6 +144,12 @@ class ManpChromiumSeleniumWebDriver:
 
             # configure extensions
             for e in extensionList:
+                if e._allowUserScripts:
+                    self._driver.get("chrome://extensions/?id=%s" % (id))
+                    elem = self.__extensionDetailGetAllowUserScriptsSwitchElement()
+                    elem.click()
+                    time.sleep(1)
+                    self._driver.get("about:blank")
                 e._configure(self._driver)
 
             # open download tab
@@ -585,6 +591,15 @@ class ManpChromiumSeleniumWebDriver:
 
     def __extensionsManagerGetExtensionId(self, extensionElement):
         return extensionElement.get_attribute("id")
+
+    def __extensionDetailGetAllowUserScriptsSwitchElement(self):
+        wait = WebDriverWait(self._driver, 10)
+
+        extensions_manager = wait.until(EC.presence_of_element_located((By.TAG_NAME, "extensions-manager")))
+
+        shadow_root1 = self._driver.execute_script("return arguments[0].shadowRoot", extensions_manager)
+
+        return shadow_root1.find_element(By.ID, "allow-user-scripts")
 
     def __getattr__(self, attr):
         if attr in ["get", "switch_to", "window_handles"]:

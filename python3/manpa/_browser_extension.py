@@ -23,7 +23,6 @@
 
 
 import os
-import re
 import json
 import time
 import lxml.html
@@ -140,22 +139,7 @@ class BrowserExtensionBase:
         assert False
 
     def _configure(self, driver):
-        if self._allowUserScripts:
-            driver.get("chrome://extensions/?id=%s" % (self._id))
-
-            WebDriverWait(driver, 1000).until(
-                EC.presence_of_element_located((By.TAG_NAME, "extensions-toggle-row"))
-            )
-            for row in driver.find_elements((By.TAG_NAME, "extensions-toggle-row")):
-                assert row.get_attribute('id') == "allow-user-scripts"
-                row.click()
-                break
-
-            print("aaa")
-            time.sleep(100)
-
-            # reset
-            driver.get("about:blank")
+        pass
 
 
 class BrowserExtensionSimple(BrowserExtensionBase):
@@ -194,8 +178,6 @@ class BrowserExtensionTamperMonkey(BrowserExtensionBase):
 
     def _configure(self, driver):
         assert len(self._userScriptList) <= 1
-
-        super()._configure(driver)
 
         if len(self._userScriptList) == 0:
             return
