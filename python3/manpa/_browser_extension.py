@@ -137,21 +137,20 @@ class BrowserExtensionBase:
         assert False
 
     def _configure(self, driver):
-        # configure extension
+        if self._allowUserScripts:
+            driver.get("chrome://extensions/?id=%s" % (self._id))
 
-        driver.get("chrome://extensions/?id=%s" % (self._id))
+            WebDriverWait(driver, 10).until(
+                EC.presence_of_element_located((By.TAG_NAME, "extensions-toggle-row"))
+            )
+            for row in driver.find_elements(By.TAG_NAME, "extensions-toggle-row"):
+                assert row.get_attribute('id') == "allow-user-scripts"
+                row.click()
 
-        WebDriverWait(driver, 10).until(
-            EC.presence_of_element_located((By.TAG_NAME, "extensions-toggle-row"))
-        )
-        for row in driver.find_elements(By.TAG_NAME, "extensions-toggle-row"):
-            assert row.get_attribute('id') == "allow-user-scripts"
-            row.click()
+            time.sleep(100)
 
-        time.sleep(100)
-
-        # reset
-        driver.get("about:blank")
+            # reset
+            driver.get("about:blank")
 
 
 class BrowserExtensionSimple(BrowserExtensionBase):
