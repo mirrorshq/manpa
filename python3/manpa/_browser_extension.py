@@ -175,7 +175,7 @@ class BrowserExtensionTamperMonkey(BrowserExtensionBase):
 
     def _init(self, parent, browser):
         if browser == "chromium":
-            super()._init(parent, browser, "gcalenpjmijncebpfijmoaglllgpjagf", True, re.escape("https://www.tampermonkey.net"))
+            super()._init(parent, browser, "gcalenpjmijncebpfijmoaglllgpjagf", True, r"https://www\.tampermonkey\.net/.*")
         elif browser == "firefox":
             assert False
         else:
