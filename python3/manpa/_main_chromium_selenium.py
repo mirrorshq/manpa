@@ -116,11 +116,13 @@ class ManpChromiumSeleniumWebDriver:
                 options.add_experimental_option("prefs", prefs)
 
             # create webdriver object (start chromium process)
-            self._driver = selenium.webdriver.Chrome(service=selenium.webdriver.chrome.service.Service("/usr/bin/chromedriver"), options=options)
+            s = selenium.webdriver.chrome.service.Service("/usr/bin/chromedriver")      # FIXME: it sucks that Gentoo has no webdriver manager, will it have one in future?
+            self._driver = selenium.webdriver.Chrome(service=s, options=options)
 
             # create video record thread
-            self._recordThread = SeleniumRecordThread(self._driver, self._parent._videoLogFile)
-            self._recordThread.start()
+            # FIXME: it seems that self._driver.get_screenshot_as_png() can only capture the active tab, I'd like to capture the whole browser window
+            # self._recordThread = SeleniumRecordThread(self._driver, self._parent._videoLogFile)
+            # self._recordThread.start()
 
             # configure extensions
             for e in extensionList:
