@@ -150,7 +150,7 @@ class ManpChromiumSeleniumWebDriver:
                     for i in ManpaUtil.sleepyZeroToMax(0, "1"):
                         extensionsManagerElement = self.__extensionsManagerGetRootElement()
                         if extensionsManagerElement is not None:
-                            elem = self.__extensionsManagerExtensionDetailGetAllowUserScriptsSwitchElement(extensionsManagerElement)
+                            elem = self.__extensionsManagerExtensionDetailGetAllowUserScriptsElement(extensionsManagerElement)
                             self._click(elem)
                             break
                         if i >= 1:
@@ -607,12 +607,10 @@ class ManpChromiumSeleniumWebDriver:
     def __extensionsManagerGetExtensionId(self, extensionElement):
         return extensionElement.get_attribute("id")
 
-    def __extensionsManagerExtensionDetailGetAllowUserScriptsSwitchElement(self, theRootElement):
+    def __extensionsManagerExtensionDetailGetAllowUserScriptsElement(self, theRootElement):
         shadow_root1 = self._driver.execute_script("return arguments[0].shadowRoot", theRootElement)
         shadow_root2 = self._driver.execute_script("return arguments[0].querySelector('extensions-detail-view').shadowRoot", shadow_root1)
         return shadow_root2.find_element(By.CSS_SELECTOR, "#allow-user-scripts")
-        # shadow_root3 = self._driver.execute_script("return arguments[0].querySelector('#allow-user-scripts').shadowRoot", shadow_root2)
-        # return shadow_root3.find_element(By.CSS_SELECTOR, "#crToggle")
 
     def __getattr__(self, attr):
         if attr in ["get", "switch_to", "window_handles"]:
