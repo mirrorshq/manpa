@@ -143,10 +143,10 @@ class ManpChromiumSeleniumWebDriver:
                 self._driver.switch_to.window(self._driver.window_handles[-1])
 
             # enable user script for some extensions
-            tlist = [e.id for e in extensionList if e._allowUserScripts]
+            tlist = [e for e in extensionList if e._allowUserScripts]
             if len(tlist) > 0:
                 for e in tlist:
-                    self._driver.get("chrome://extensions/?id=%s" % (id))
+                    self._driver.get("chrome://extensions/?id=%s" % (e.id))
                     for i in ManpaUtil.sleepyZeroToMax(0, "1"):
                         extensionsManagerElement = self.__extensionsManagerGetRootElement()
                         if extensionsManagerElement is not None:
@@ -607,6 +607,7 @@ class ManpChromiumSeleniumWebDriver:
         return extensionElement.get_attribute("id")
 
     def __extensionsManagerExtensionDetailGetAllowUserScriptsSwitchElement(self, theRootElement):
+        time.sleep(1000)
         return self._driver.execute_script("return arguments[0].shadowRoot.querySelector('#allow-user-scripts')", theRootElement)
 
     def __getattr__(self, attr):
