@@ -45,7 +45,7 @@ class BrowserExtensionBase:
         self._parent = None
         self._browser = None
         self._id = None
-        self._fn = None
+        self._allowUserScripts = None
 
     @property
     def browser(self):
@@ -72,12 +72,13 @@ class BrowserExtensionBase:
         else:
             assert False
 
-    def _init(self, parent, browser, id, filename=None):
+    def _init(self, parent, browser, id, allow_user_scripts):
         # initialize object
 
         self._parent = parent
         self._browser = browser
         self._id = id
+        self._allowUserScripts = bool(allow_user_scripts)
 
     def _prepare(self):
         # prepare before running browser
@@ -137,7 +138,20 @@ class BrowserExtensionBase:
 
     def _configure(self, driver):
         # configure extension
-        pass
+
+        driver.get("chrome://extensions/?id=%s" % (self._id))
+
+        WebDriverWait(driver, 10).until(
+            EC.presence_of_element_located((By.TAG_NAME, "extensions-toggle-row"))
+        )
+        for row in driver.find_elements(By.TAG_NAME, "extensions-toggle-row"):
+            assert row.get_attribute('id') == "allow-user-scripts"
+            row.click()
+
+        time.sleep(100)
+
+        # reset
+        driver.get("about:blank")
 
 
 class BrowserExtensionSimple(BrowserExtensionBase):
@@ -147,7 +161,7 @@ class BrowserExtensionSimple(BrowserExtensionBase):
         self._idict = id_dict
 
     def _init(self, parent, browser):
-        super()._init(parent, browser, self._idict[browser])
+        super()._init(parent, browser, self._idict[browser], False)
 
 
 class BrowserExtensionTamperMonkey(BrowserExtensionBase):
@@ -159,7 +173,7 @@ class BrowserExtensionTamperMonkey(BrowserExtensionBase):
 
     def _init(self, parent, browser):
         if browser == "chromium":
-            super()._init(parent, browser, "gcalenpjmijncebpfijmoaglllgpjagf")
+            super()._init(parent, browser, "gcalenpjmijncebpfijmoaglllgpjagf", True)
         elif browser == "firefox":
             assert False
         else:
@@ -176,6 +190,8 @@ class BrowserExtensionTamperMonkey(BrowserExtensionBase):
 
     def _configure(self, driver):
         assert len(self._userScriptList) <= 1
+
+        super()._configure(driver)
 
         if len(self._userScriptList) == 0:
             return
