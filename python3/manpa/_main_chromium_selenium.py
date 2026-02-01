@@ -122,11 +122,9 @@ class ManpChromiumSeleniumWebDriver:
             self._recordThread = SeleniumRecordThread(self._driver, self._parent._videoLogFile)
             self._recordThread.start()
 
-            # install and configure extensions
-            if len(extensionList) > 0:
-                self._driver.get("chrome://extensions/")
-                for e in extensionList:
-                    e._configure(self._driver)
+            # configure extensions
+            for e in extensionList:
+                e._configure(self._driver)
 
             # open download tab
             self._driver.get("chrome://downloads/")
