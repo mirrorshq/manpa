@@ -180,10 +180,11 @@ class BrowserExtensionTamperMonkey(BrowserExtensionBase):
         if len(self._userScriptList) == 0:
             return
 
+        # open tampermonkey extension config page
         driver.get("chrome-extension://%s/options.html#nav=new-user-script+editor" % (self._id))
-        curHandle = driver.current_window_handle
 
         # tampermonkey extension auto opens its homepage in a new tab, it's annoying, close it after it appears
+        curHandle = driver.current_window_handle
         while True:
             time.sleep(1)
             if len(driver.window_handles) > 1:
@@ -192,12 +193,9 @@ class BrowserExtensionTamperMonkey(BrowserExtensionBase):
                 break
         driver.switch_to.window(curHandle)
 
-        time.sleep(10)
-
         WebDriverWait(driver, 10).until(
             EC.presence_of_element_located((By.CSS_SELECTOR, ".CodeMirror"))
         )
-
         for obj in self._userScriptList:
             driver.execute_script("""
                 var editor = document.querySelector('.CodeMirror').CodeMirror;
@@ -211,5 +209,5 @@ class BrowserExtensionTamperMonkey(BrowserExtensionBase):
             actions = ActionChains(driver)
             actions.key_down(Keys.CONTROL).send_keys('s').key_up(Keys.CONTROL).perform()
 
-        # should close this tab
-        assert False
+        # reset
+        driver.get("about:blank")
