@@ -608,11 +608,8 @@ class ManpChromiumSeleniumWebDriver:
 
     def __extensionsManagerExtensionDetailGetAllowUserScriptsSwitchElement(self, theRootElement):
         shadow_root1 = self._driver.execute_script("return arguments[0].shadowRoot", theRootElement)
-
-        shadow_root2 = shadow_root1.find_element(By.TAG_NAME, 'extensions-detail-view')
-        shadow_root2 = self._driver.execute_script("return arguments[0].shadowRoot", shadow_root2)
-
-        return shadow_root2.find_elements(By.ID, "allow-user-scripts")
+        shadow_root2 = self._driver.execute_script("return arguments[0].querySelector('extensions-detail-view').shadowRoot", shadow_root1)
+        return shadow_root2.find_element(By.CSS_SELECTOR, "#allow-user-scripts")
 
     def __getattr__(self, attr):
         if attr in ["get", "switch_to", "window_handles"]:
