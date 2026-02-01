@@ -127,7 +127,7 @@ class ManpChromiumSeleniumWebDriver:
             # self._recordThread.start()
 
             # some extensions have auto homepage, skip them
-            tlist = [e._skipHomepageUrlPattern + "/?" for e in extensionList if e._skipHomepageUrlPattern is not None]
+            tlist = [e._skipHomepageUrlPattern for e in extensionList if e._skipHomepageUrlPattern is not None]
             if len(tlist) > 0:
                 while len(tlist) > 0:
                     time.sleep(1)
