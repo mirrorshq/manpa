@@ -25,6 +25,7 @@
 import os
 import abc
 import mrget
+import pathlib
 from ._util import ManpaUtil
 
 
@@ -76,6 +77,10 @@ class UserScriptBaiduYun(UserScriptBase):
         url = mrget.target_urls("mirror://github/yutaoxie/baiduyun")[0]
         ManpaUtil.gitPull(self._cacheDir, reclone_on_failure=True, clone_url=url, quiet=True)
 
-        if "stripped" in self._id:
-            # FIXME
-            pass
+        if self._bStrip:
+            fullfn = os.path.join(self._cacheDir, self._mainFilename)
+            buf = pathlib.Path(fullfn).read_text()
+            if True:
+                # this function behaves abnormally, and, in fact, we don't need it, we always pulls the latest code
+                buf = buf.replace("checkUpdate();", "")
+            pathlib.Path(fullfn).write_text(buf)
