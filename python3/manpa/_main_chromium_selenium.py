@@ -133,6 +133,8 @@ class ManpChromiumSeleniumWebDriver:
                     time.sleep(1)
                     self._driver.switch_to.window(self._driver.window_handles[-1])
                     for pattern in list(tlist):
+                        print("a")
+                        print(pattern + "     " + self._driver.current_url)
                         if re.fullmatch(pattern, self._driver.current_url):
                             if len(self._driver.window_handles) > 1:
                                 self._driver.close()
@@ -142,22 +144,25 @@ class ManpChromiumSeleniumWebDriver:
                             break
                 self._driver.switch_to.window(self._driver.window_handles[-1])
 
+            # enable user script for some extensions
+            tlist = [e.id for e in extensionList if e._allowUserScripts]
+            if len(tlist) > 0:
+                for e in tlist:
+                    self._driver.get("chrome://extensions/?id=%s" % (id))
+                    extensionsManagerElement = self.__extensionsManagerGetRootElement()
+                    self.__extensionsManagerExtensionDetailGetAllowUserScriptsSwitchElement(extensionsManagerElement).click()
+                self._driver.get("about:blank")
+
             # configure extensions
             for e in extensionList:
-                if e._allowUserScripts:
-                    self._driver.get("chrome://extensions/?id=%s" % (id))
-                    elem = self.__extensionDetailGetAllowUserScriptsSwitchElement()
-                    elem.click()
-                    time.sleep(1)
-                    self._driver.get("about:blank")
                 e._configure(self._driver)
 
             # open download tab
             self._driver.get("chrome://downloads/")
             for i in ManpaUtil.sleepyZeroToMax(0, "1"):
-                downloadManagerElement = self.__getDownloadManagerElement()
+                downloadManagerElement = self.__downloadManagerGetRootElement()
                 if downloadManagerElement is not None:
-                    assert len(self.__getDownloadItemElementList(downloadManagerElement, bWithHidden=True)) == 0
+                    assert len(self.__downloadManagerGetDownloadItemElementList(downloadManagerElement, bWithHidden=True)) == 0
                     break
                 if i >= 1:
                     self._parent._warnCallback("Download tab has been loading for %d seconds." % (i))
@@ -404,12 +409,12 @@ class ManpChromiumSeleniumWebDriver:
 
         # switch to download tab
         self._driver.switch_to.window(self.__getWindowHandles()[0])
-        downloadManagerElement = self.__getDownloadManagerElement()
+        downloadManagerElement = self.__downloadManagerGetRootElement()
 
         # get download items
         downloadItemElement = None
         for i in ManpaUtil.sleepyZeroToMax(0, "1"):
-            downloadItemElement = self.__getDownloadItemElement(downloadManagerElement)
+            downloadItemElement = self.__downloadManagerGetDownloadItemElement(downloadManagerElement)
             if downloadItemElement is not None:
                 break
             if i >= 1:
@@ -418,7 +423,7 @@ class ManpChromiumSeleniumWebDriver:
         # get information from download tab
         url, filename = None, None
         if True:
-            fileLink = self.__getDownloadItemElementSubComponent(downloadItemElement, "file-link")
+            fileLink = self.__downloadManagerGetDownloadItemElementSubComponent(downloadItemElement, "file-link")
             url = fileLink.get_attribute("href")
             assert url is not None and url != ""
             filename = self._driver.execute_script("return arguments[0].text", fileLink)                # fileLink.text gives me "", chromium is strange...
@@ -427,10 +432,10 @@ class ManpChromiumSeleniumWebDriver:
         # get url: cancel download, delete download item
         while bAcceptUrl:
             # find cancel button
-            cancelLink = self.__getDownloadItemElementSubComponent(downloadItemElement, "cancel-button")
+            cancelLink = self.__downloadManagerGetDownloadItemElementSubComponent(downloadItemElement, "cancel-button")
             if cancelLink is None:
                 # download finished, network is fast this time
-                assert self.__getDownloadItemElementSubComponent(downloadItemElement, "show-in-folder-link") is not None
+                assert self.__downloadManagerGetDownloadItemElementSubComponent(downloadItemElement, "show-in-folder-link") is not None
                 break
 
             # click cancel button
@@ -439,7 +444,7 @@ class ManpChromiumSeleniumWebDriver:
             except selenium.common.exceptions.ElementNotInteractableException:
                 # download finished before we are able to click the cancel button
                 for i in ManpaUtil.sleepyZeroToMax(0, "1"):
-                    if self.__getDownloadItemElementSubComponent(downloadItemElement, "show-in-folder-link") is not None:
+                    if self.__downloadManagerGetDownloadItemElementSubComponent(downloadItemElement, "show-in-folder-link") is not None:
                         break
                     self._parent._warnCallback("Cancel link in download tab exists but not clickable for %d seconds." % (i))
                 break
@@ -461,7 +466,7 @@ class ManpChromiumSeleniumWebDriver:
 
             # wait download to be finished
             for i in ManpaUtil.sleepyZeroToMax(0, "1"):
-                if self.__getDownloadItemElementSubComponent(downloadItemElement, "show-in-folder-link") is not None:
+                if self.__downloadManagerGetDownloadItemElementSubComponent(downloadItemElement, "show-in-folder-link") is not None:
                     break
                 if i >= 3600 and i % 60 == 0:
                     self._parent._warnCallback("Downloading (%s) has not been finished for %d seconds." % (url, i))
@@ -483,15 +488,15 @@ class ManpChromiumSeleniumWebDriver:
             ret = (False, fullfn)
 
         # remove download item
-        self.__getDownloadItemElementSubComponent(downloadItemElement, "remove-button").click()
+        self.__downloadManagerGetDownloadItemElementSubComponent(downloadItemElement, "remove-button").click()
         for i in ManpaUtil.sleepyZeroToMax(0, "1"):
-            if self.__getDownloadItemElement(downloadManagerElement) is None:
+            if self.__downloadManagerGetDownloadItemElement(downloadManagerElement) is None:
                 break
             if i >= 1:
                 self._parent._warnCallback("Download item has not disappeared after close for %d seconds." % (i))
 
         print("debug download number")
-        print(len(self.__getDownloadItemElementList(downloadManagerElement, bWithHidden=True)))
+        print(len(self.__downloadManagerGetDownloadItemElementList(downloadManagerElement, bWithHidden=True)))
 
         # close the not-auto-closed tab opened by some <a> tags, maybe due to download fail, maybe due to other reasons
         if self._curTabIndex < len(self.__getWindowHandles()) - 1:
@@ -519,7 +524,7 @@ class ManpChromiumSeleniumWebDriver:
                     continue
                 raise
 
-    def __getDownloadManagerElement(self):
+    def __downloadManagerGetRootElement(self):
         # we use javascript to select elements in download tab, webdriver.find_element is not valid here because download page uses shadow DOM
         ret = self._driver.execute_script("return document.querySelectorAll('downloads-manager')")
         if len(ret) > 0:
@@ -529,21 +534,21 @@ class ManpChromiumSeleniumWebDriver:
         else:
             return None
 
-    def __getDownloadItemElementList(self, downloadManagerElement, bWithHidden=False):
-        ret = self._driver.execute_script("return arguments[0].shadowRoot.querySelectorAll('#downloadsList downloads-item')", downloadManagerElement)
+    def __downloadManagerGetDownloadItemElementList(self, theRootElement, bWithHidden=False):
+        ret = self._driver.execute_script("return arguments[0].shadowRoot.querySelectorAll('#downloadsList downloads-item')", theRootElement)
         if not bWithHidden:
             ret = [x for x in ret if x.is_displayed()]
         return ret
 
-    def __getDownloadItemElement(self, downloadManagerElement):
-        ret = self._driver.execute_script("return arguments[0].shadowRoot.querySelectorAll('#downloadsList downloads-item')", downloadManagerElement)
+    def __downloadManagerGetDownloadItemElement(self, theRootElement):
+        ret = self._driver.execute_script("return arguments[0].shadowRoot.querySelectorAll('#downloadsList downloads-item')", theRootElement)
         ret = [x for x in ret if x.is_displayed()]
         if len(ret) > 0:
             assert len(ret) == 1    # ensure only one download-item element exists
             return ret[0]
         return None
 
-    def __getDownloadItemElementSubComponent(self, downloadItemElement, componentType):
+    def __downloadManagerGetDownloadItemElementSubComponent(self, downloadItemElement, componentType):
         if componentType == "file-link":
             return self._driver.execute_script("return arguments[0].shadowRoot.querySelector('div#content a#file-link')", downloadItemElement)
         elif componentType == "cancel-button":
@@ -555,12 +560,18 @@ class ManpChromiumSeleniumWebDriver:
         else:
             assert False
 
-    def __extensionsManagerGetDevModeSwitchElement(self):
-        wait = WebDriverWait(self._driver, 10)
+    def __extensionsManagerGetRootElement(self):
+        # we use javascript to select elements in download tab, webdriver.find_element is not valid here because download page uses shadow DOM
+        ret = self._driver.execute_script("return document.querySelectorAll('extensions-manager')")
+        if len(ret) > 0:
+            # ensure only one download-manager element exists
+            assert len(ret) == 1
+            return ret[0]
+        else:
+            return None
 
-        extensions_manager = wait.until(EC.presence_of_element_located((By.TAG_NAME, "extensions-manager")))
-
-        shadow_root1 = self._driver.execute_script("return arguments[0].shadowRoot", extensions_manager)
+    def __extensionsManagerGetDevModeSwitchElement(self, theRootElement):
+        shadow_root1 = self._driver.execute_script("return arguments[0].shadowRoot", theRootElement)
 
         shadow_root2 = shadow_root1.find_element(By.CSS_SELECTOR, '#toolbar')
         shadow_root2 = self._driver.execute_script("return arguments[0].shadowRoot", shadow_root2)
@@ -592,14 +603,8 @@ class ManpChromiumSeleniumWebDriver:
     def __extensionsManagerGetExtensionId(self, extensionElement):
         return extensionElement.get_attribute("id")
 
-    def __extensionDetailGetAllowUserScriptsSwitchElement(self):
-        wait = WebDriverWait(self._driver, 10)
-
-        extensions_manager = wait.until(EC.presence_of_element_located((By.TAG_NAME, "extensions-manager")))
-
-        shadow_root1 = self._driver.execute_script("return arguments[0].shadowRoot", extensions_manager)
-
-        return shadow_root1.find_element(By.ID, "allow-user-scripts")
+    def __extensionsManagerExtensionDetailGetAllowUserScriptsSwitchElement(self, theRootElement):
+        return self._driver.execute_script("return arguments[0].shadowRoot.querySelector('#allow-user-scripts')", theRootElement)
 
     def __getattr__(self, attr):
         if attr in ["get", "switch_to", "window_handles"]:
