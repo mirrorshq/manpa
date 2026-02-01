@@ -133,9 +133,7 @@ class ManpChromiumSeleniumWebDriver:
                     time.sleep(1)
                     self._driver.switch_to.window(self._driver.window_handles[-1])
                     for pattern in list(tlist):
-                        print("a")
-                        print(pattern + "     " + self._driver.current_url)
-                        if re.fullmatch(pattern, self._driver.current_url):
+                        if re.fullmatch(pattern, self._driver.current_url):     # note: self._driver.current_url can stuck until current page is fully loaded
                             if len(self._driver.window_handles) > 1:
                                 self._driver.close()
                             else:
@@ -149,8 +147,13 @@ class ManpChromiumSeleniumWebDriver:
             if len(tlist) > 0:
                 for e in tlist:
                     self._driver.get("chrome://extensions/?id=%s" % (id))
-                    extensionsManagerElement = self.__extensionsManagerGetRootElement()
-                    self.__extensionsManagerExtensionDetailGetAllowUserScriptsSwitchElement(extensionsManagerElement).click()
+                    for i in ManpaUtil.sleepyZeroToMax(0, "1"):
+                        extensionsManagerElement = self.__extensionsManagerGetRootElement()
+                        if extensionsManagerElement is not None:
+                            self.__extensionsManagerExtensionDetailGetAllowUserScriptsSwitchElement(extensionsManagerElement).click()
+                            break
+                        if i >= 1:
+                            self._parent._warnCallback("Extension detail tab has been loading for %d seconds." % (i))
                 self._driver.get("about:blank")
 
             # configure extensions
