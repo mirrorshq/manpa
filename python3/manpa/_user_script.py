@@ -82,5 +82,5 @@ class UserScriptBaiduYun(UserScriptBase):
             buf = pathlib.Path(fullfn).read_text()
             if True:
                 # this function behaves abnormally, and, in fact, we don't need it, we always pulls the latest code
-                buf = buf.replace("checkUpdate();", "")
+                buf = buf.replace("checkUpdate();", "loadPanhelper();")
             pathlib.Path(fullfn).write_text(buf)
