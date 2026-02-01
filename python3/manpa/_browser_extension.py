@@ -180,7 +180,7 @@ class BrowserExtensionTamperMonkey(BrowserExtensionBase):
         if len(self._userScriptList) == 0:
             return
 
-        # open tampermonkey extension config page
+        # open tampermonkey extension user script config page
         driver.get("chrome-extension://%s/options.html#nav=new-user-script+editor" % (self._id))
 
         # tampermonkey extension auto opens its homepage in a new tab, it's annoying, close it after it appears
