@@ -104,7 +104,7 @@ class UserScriptLinkSwift(UserScriptBase):
                         lineList[i] = ""
                     elif "location.reload();" in line:
                         lineList.insert(i + 1, "return;")
-                        iStart == 3
+                        iStart = 3
                         break
             assert iStart == 3
             buf = "\n".join(lineList) + "\n"
