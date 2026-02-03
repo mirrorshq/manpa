@@ -103,7 +103,7 @@ class UserScriptLinkSwift(UserScriptBase):
                     elif "await base.sleep(1500);" in line:
                         lineList[i] = ""
                     elif "location.reload();" in line:
-                        line.insert(i + 1, "return;")
+                        lineList.insert(i + 1, "return;")
                         iStart == 3
                         break
             assert iStart == 3
