@@ -80,8 +80,31 @@ class UserScriptLinkSwift(UserScriptBase):
         fullfn = os.path.join(self._cacheDir, self._mainFilename)
         buf = pathlib.Path(fullfn).read_text()
         if True:
-            # remove auto show update dialog
+            # remove auto show update dialog, this line is in init() function
             buf = buf.replace("await base.showUpdate();", "")
+        if True:
+            # remove init dialog, do its work but eliminate the dialog
+            lineList = buf.split("\n")
+            iStart = 0
+            for i in range(len(lineList)):
+                line = lineList[i]
+                if iStart == 0:
+                    if "async showInitDialog() {" in line:
+                        iStart = 1
+                elif iStart == 1:
+                    if 'let list = base.getValue("setting_init");' in line:
+                        iStart = 2
+                    else:
+                        lineList[i] = ""
+                elif iStart == 2:
+                    if "message.success" in line:
+                        lineList[i] = ""
+                    elif "await base.sleep(1500);" in line:
+                        lineList[i] = ""
+                    elif "location.reload();" in line:
+                        line.insert(i + 1, "return;")
+                        break
+            buf = "\n".join(lineList) + "\n"
         pathlib.Path(fullfn).write_text(buf)
 
 
