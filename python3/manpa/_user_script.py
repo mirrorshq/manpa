@@ -114,6 +114,18 @@ class UserScriptLinkSwift(UserScriptBase):
                         break
             assert iStart == 40
             buf = "\n".join(lineList) + "\n"
+        if True:
+            # auto call showInitDialog(), so that its work is done silently
+            lineList = buf.split("\n")
+            bFound = False
+            for i in range(len(lineList)):
+                line = lineList[i]
+                if "main.init();" in line:
+                    lineList.insert(i + 1, (" " * line.count(" ")) + "base.showInitDialog();")
+                    bFound = True
+                    break
+            assert bFound
+            buf = "\n".join(lineList) + "\n"
         pathlib.Path(fullfn).write_text(buf)
 
 
