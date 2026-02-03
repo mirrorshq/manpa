@@ -104,3 +104,9 @@ https://github.com/syhyz1990/baiduyun
 panlinker.user.js
 
 
+https://greasyfork.org/zh-CN/scripts/537189-全网vip视频免费破解去广告-最新
+https://github.com/88lin/video_vip
+
+https://greasyfork.org/zh-CN/scripts/549231-解除网站不允许复制的限制-专治流氓
+http://https//github.com/Picasso-TX/TKScript
+
