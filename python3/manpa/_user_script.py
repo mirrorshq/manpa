@@ -84,3 +84,23 @@ class UserScriptBaiduYun(UserScriptBase):
                 # this function behaves abnormally, and, in fact, we don't need it, we always pulls the latest code
                 buf = buf.replace("checkUpdate();", "loadPanhelper();")
             pathlib.Path(fullfn).write_text(buf)
+
+
+
+支持 百度网盘/阿里云盘/中国移动云盘/天翼云盘/迅雷云盘/夸克网盘/UC网盘/123云盘 八大网盘?
+homepage:
+   https://openuserjs.org/scripts/hmjz100/LinkSwift
+   https://scriptcat.org/zh-CN/script-show-page/1604
+
+https://gitee.com/hmjz100/LinkSwift
+https://github.com/hmjz100/LinkSwift
+（改）网盘直链下载助手.user.js
+
+
+
+seems only useable for quark
+https://greasyfork.org/zh-CN/scripts/512125-网盘直链下载助手-自动显示暗号
+https://github.com/syhyz1990/baiduyun
+panlinker.user.js
+
+
