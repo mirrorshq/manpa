@@ -77,6 +77,13 @@ class UserScriptLinkSwift(UserScriptBase):
         url = "https://gitee.com/hmjz100/LinkSwift"
         ManpaUtil.gitPull(self._cacheDir, reclone_on_failure=True, clone_url=url, quiet=True)
 
+        fullfn = os.path.join(self._cacheDir, self._mainFilename)
+        buf = pathlib.Path(fullfn).read_text()
+        if True:
+            # remove auto show update dialog
+            buf = buf.replace("await base.showUpdate();", "")
+        pathlib.Path(fullfn).write_text(buf)
+
 
 class UserScriptBaiduYun(UserScriptBase):
 
