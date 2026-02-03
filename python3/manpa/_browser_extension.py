@@ -203,3 +203,25 @@ class BrowserExtensionTamperMonkey(BrowserExtensionBase):
 
         # reset
         driver.get("about:blank")
+
+
+class BrowserExtensionAdGuardAdBlocker(BrowserExtensionBase):
+
+    def _init(self, parent, browser):
+        if browser == "chromium":
+            super()._init(parent, browser, "bgnkhhnnamicmpeenaelnjfhikgbkllg", False)
+        elif browser == "firefox":
+            assert False
+        else:
+            assert False
+
+
+class BrowserExtensionUBlock(BrowserExtensionBase):
+
+    def _init(self, parent, browser):
+        if browser == "chromium":
+            super()._init(parent, browser, "epcnnfbjfcgphgdmggkamkmgojdagdnn", False)
+        elif browser == "firefox":
+            assert False
+        else:
+            assert False

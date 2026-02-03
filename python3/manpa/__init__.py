@@ -37,6 +37,8 @@ __all__ = [
     'Manpa',
     'BrowserExtensionSimple',
     'BrowserExtensionTamperMonkey',
+    'BrowserExtensionAdGuardAdBlocker',
+    'BrowserExtensionUBlock',
     'UserScriptBaiduYun',
     'DownloadItemGeneralFile',
     'DownloadItemGeneralDir',
@@ -60,6 +62,8 @@ from ._main import Manpa
 
 from ._browser_extension import BrowserExtensionSimple
 from ._browser_extension import BrowserExtensionTamperMonkey
+from ._browser_extension import BrowserExtensionAdGuardAdBlocker
+from ._browser_extension import BrowserExtensionUBlock
 
 from ._user_script import UserScriptBaiduYun
 
