@@ -109,19 +109,19 @@ class UserScriptLinkSwift(UserScriptBase):
                     elif "await base.sleep(1500);" in line:
                         lineList[i] = ""
                     elif "location.reload();" in line:
-                        lineList.insert(i + 1, (" " * line.count(" ")) + "return;")
+                        lineList.insert(i + 1, ("\t" * line.count("\t")) + "return;")
                         iStart = 40
                         break
             assert iStart == 40
             buf = "\n".join(lineList) + "\n"
-        if True:
+        if False:
             # auto call showInitDialog(), so that its work is done silently
             lineList = buf.split("\n")
             bFound = False
             for i in range(len(lineList)):
                 line = lineList[i]
                 if "main.init();" in line:
-                    lineList.insert(i + 1, (" " * line.count(" ")) + "base.showInitDialog();")
+                    lineList.insert(i + 1, ("\t" * line.count("\t")) + "base.showInitDialog();")
                     bFound = True
                     break
             assert bFound
