@@ -61,6 +61,23 @@ class UserScriptBase(abc.ABC):
         pass
 
 
+class UserScriptLinkSwift(UserScriptBase):
+
+    @property
+    def homepages(self):
+        return [
+            "https://openuserjs.org/scripts/hmjz100/LinkSwift",
+            "https://scriptcat.org/zh-CN/script-show-page/1604",
+        ]
+
+    def _init(self, parent):
+        super()._init(parent, "linkswift", "（改）网盘直链下载助手.user.js")
+
+    def _prepare(self):
+        url = "https://gitee.com/hmjz100/LinkSwift"
+        ManpaUtil.gitPull(self._cacheDir, reclone_on_failure=True, clone_url=url, quiet=True)
+
+
 class UserScriptBaiduYun(UserScriptBase):
 
     def __init__(self, strip=False):
@@ -86,27 +103,14 @@ class UserScriptBaiduYun(UserScriptBase):
             pathlib.Path(fullfn).write_text(buf)
 
 
-
-支持 百度网盘/阿里云盘/中国移动云盘/天翼云盘/迅雷云盘/夸克网盘/UC网盘/123云盘 八大网盘?
-homepage:
-   https://openuserjs.org/scripts/hmjz100/LinkSwift
-   https://scriptcat.org/zh-CN/script-show-page/1604
-
-https://gitee.com/hmjz100/LinkSwift
-https://github.com/hmjz100/LinkSwift
-（改）网盘直链下载助手.user.js
+# seems only useable for quark
+# https://greasyfork.org/zh-CN/scripts/512125-网盘直链下载助手-自动显示暗号
+# https://github.com/syhyz1990/baiduyun
+# panlinker.user.js
 
 
+# https://greasyfork.org/zh-CN/scripts/537189-全网vip视频免费破解去广告-最新
+# https://github.com/88lin/video_vip
 
-seems only useable for quark
-https://greasyfork.org/zh-CN/scripts/512125-网盘直链下载助手-自动显示暗号
-https://github.com/syhyz1990/baiduyun
-panlinker.user.js
-
-
-https://greasyfork.org/zh-CN/scripts/537189-全网vip视频免费破解去广告-最新
-https://github.com/88lin/video_vip
-
-https://greasyfork.org/zh-CN/scripts/549231-解除网站不允许复制的限制-专治流氓
-http://https//github.com/Picasso-TX/TKScript
-
+# https://greasyfork.org/zh-CN/scripts/549231-解除网站不允许复制的限制-专治流氓
+# https://github.com/Picasso-TX/TKScript
