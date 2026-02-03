@@ -91,22 +91,28 @@ class UserScriptLinkSwift(UserScriptBase):
                 line = lineList[i]
                 if iStart == 0:
                     if "async showInitDialog() {" in line:
-                        iStart = 1
-                elif iStart == 1:
-                    if 'let list = base.getValue("setting_init");' in line:
-                        iStart = 2
+                        iStart = 10
+                elif iStart == 10:
+                    if "if (dialog.isDenied) {" in line:
+                        lineList[i] = line.replace("dialog.isDenied", "true")
+                        iStart = 20
                     else:
                         lineList[i] = ""
-                elif iStart == 2:
+                elif iStart == 20:
+                    if 'let list = base.getValue("setting_init");' in line:
+                        iStart = 30
+                    else:
+                        lineList[i] = ""
+                elif iStart == 30:
                     if "message.success" in line:
                         lineList[i] = ""
                     elif "await base.sleep(1500);" in line:
                         lineList[i] = ""
                     elif "location.reload();" in line:
-                        lineList.insert(i + 1, "return;")
-                        iStart = 3
+                        lineList.insert(i + 1, (" " * line.count(" ")) + "return;")
+                        iStart = 40
                         break
-            assert iStart == 3
+            assert iStart == 40
             buf = "\n".join(lineList) + "\n"
         pathlib.Path(fullfn).write_text(buf)
 
