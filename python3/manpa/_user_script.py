@@ -81,6 +81,7 @@ class UserScriptLinkSwift(UserScriptBase):
         buf = pathlib.Path(fullfn).read_text()
         if True:
             # remove auto show update dialog, this line is in init() function
+            assert "await base.showUpdate();" in buf
             buf = buf.replace("await base.showUpdate();", "")
         if True:
             # remove init dialog, do its work but eliminate the dialog
@@ -103,7 +104,9 @@ class UserScriptLinkSwift(UserScriptBase):
                         lineList[i] = ""
                     elif "location.reload();" in line:
                         line.insert(i + 1, "return;")
+                        iStart == 3
                         break
+            assert iStart == 3
             buf = "\n".join(lineList) + "\n"
         pathlib.Path(fullfn).write_text(buf)
 
