@@ -29,6 +29,7 @@ import lxml.html
 import mrget
 import urllib.request
 import pathlib
+import fake_useragent
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.common.action_chains import ActionChains
@@ -90,7 +91,7 @@ class BrowserExtensionBase:
             fullfn = os.path.join(self._parent._cacheExtensionDir, self.info_filename)
             req = urllib.request.Request(                                                               # it sucks that some chromewebstore mirror (e.g. https://chromewebstore.xi-xu.me) only accepts limited user-agent
                     mrget.target_urls("mirror://chromewebstore/detail/%s" % (self._id))[0],
-                    headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3"})
+                    headers={"User-Agent": fake_useragent.UserAgent().chrome})
             ver = None
             for attempt, getResp in ManpaUtil.robustUrlOpen(req):
                 with attempt:
@@ -124,7 +125,7 @@ class BrowserExtensionBase:
                 fullfn = os.path.join(self._parent._cacheExtensionDir, self.data_filename)
                 req = urllib.request.Request(                                                           # it sucks that some chromewebstore mirror (e.g. https://chromewebstore.xi-xu.me) only accepts limited user-agent
                         mrget.target_urls("mirror://chromewebstore/crx/%s" % (self._id))[0],
-                        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3"})
+                        headers={"User-Agent": fake_useragent.UserAgent().chrome})
                 for attempt, getResp in ManpaUtil.robustUrlOpen(req):
                     with attempt:
                         with getResp() as resp:

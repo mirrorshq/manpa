@@ -51,6 +51,7 @@ function list:
 6. auto add delay
 7. detect and solve interception
 8. save video as log
+9. integrate browser-extension and user-script
 """
 
 
