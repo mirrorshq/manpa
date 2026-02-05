@@ -129,29 +129,20 @@ class UserScriptLinkSwift(UserScriptBase):
         pathlib.Path(fullfn).write_text(buf)
 
 
-class UserScriptBaiduYun(UserScriptBase):
+class UserScriptBaiduYunBatchTransfer(UserScriptBase):
 
-    def __init__(self, strip=False):
-        super().__init__()
-        self._bStrip = strip
+    @property
+    def homepages(self):
+        return [
+            "https://greasyfork.org/zh-CN/scripts/453280-百度云批量保存",
+        ]
 
     def _init(self, parent):
-        if not self._bStrip:
-            super()._init(parent, "baiduyun", "baiduyun.user.js")
-        else:
-            super()._init(parent, "baiduyun-stripped", "baiduyun.user.js")
+        super()._init(parent, "baiduyun-batch-transfer", "transfer.user.js")
 
     def _prepare(self):
-        url = mrget.target_urls("mirror://github/yutaoxie/baiduyun")[0]
+        url = mrget.target_urls("mirror://github//System233/PIGCATS")[0]
         ManpaUtil.gitPull(self._cacheDir, reclone_on_failure=True, clone_url=url, quiet=True)
-
-        if self._bStrip:
-            fullfn = os.path.join(self._cacheDir, self._mainFilename)
-            buf = pathlib.Path(fullfn).read_text()
-            if True:
-                # this function behaves abnormally, and, in fact, we don't need it, we always pulls the latest code
-                buf = buf.replace("checkUpdate();", "loadPanhelper();")
-            pathlib.Path(fullfn).write_text(buf)
 
 
 # seems only useable for quark

@@ -39,8 +39,8 @@ __all__ = [
     'BrowserExtensionTamperMonkey',
     'BrowserExtensionAdGuardAdBlocker',
     'BrowserExtensionUBlock',
-    'UserScriptBaiduYun',
     'UserScriptLinkSwift',
+    'UserScriptBaiduYunBatchTransfer',
     'DownloadItemGeneralFile',
     'DownloadItemGeneralDir',
     'DownloadItemRsync',
@@ -66,8 +66,8 @@ from ._browser_extension import BrowserExtensionTamperMonkey
 from ._browser_extension import BrowserExtensionAdGuardAdBlocker
 from ._browser_extension import BrowserExtensionUBlock
 
-from ._user_script import UserScriptBaiduYun
 from ._user_script import UserScriptLinkSwift
+from ._user_script import UserScriptBaiduYunBatchTransfer
 
 from ._downloader import DownloadItemGeneralFile
 from ._downloader import DownloadItemGeneralDir
