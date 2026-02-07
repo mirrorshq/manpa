@@ -59,23 +59,6 @@ class ManpChromiumSeleniumWebDriver:
                 e._init(self._parent, "chromium")
                 e._prepare()
 
-            # write initial configuration for running chrome
-            # FIXME
-            if False:
-                preference = {}
-
-                # enable developer mode for installing extensions
-                if len(extensionList) > 0:
-                    if "extensions" not in preference:
-                        preference["extensions"] = {}
-                    if "ui" not in preference["extensions"]:
-                        preference["extensions"]["ui"] = {}
-                    preference["extensions"]["ui"]["developer_mode"] = True
-
-                if len(preference) > 0:
-                    with open(os.path.join(profileDir, "Preference"), "w") as f:
-                        json.dump(f, preference)
-
             # select chromium options
             options = selenium.webdriver.chrome.options.Options()
             if True:
