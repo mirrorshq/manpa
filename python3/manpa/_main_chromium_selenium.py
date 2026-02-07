@@ -24,7 +24,6 @@
 
 import os
 import re
-import json
 import time
 import selenium
 import selenium.webdriver
