@@ -208,6 +208,15 @@ class ManpChromiumSeleniumWebDriver:
             except InternalWebDriverRecoverableError as e:
                 self._parent._warnCallback("Load URL \"%s\" in tab %d failed %d time(s) for reason %s." % (url, self._curTabIndex, i, str(e)))
 
+    def refresh_page(self):
+        for i in ManpaUtil.sleepyZeroToMax(1, "middle"):
+            try:
+                self._driver.refresh()
+                self.__pageLoadPostProcess()
+                break
+            except InternalWebDriverRecoverableError as e:
+                self._parent._warnCallback("Refresh failed %d time(s) for reason %s." % (i, str(e)))
+
     def click_for_page(self, elem):
         self._click(elem)
 
