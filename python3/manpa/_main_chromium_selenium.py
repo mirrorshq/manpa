@@ -98,9 +98,9 @@ class ManpChromiumSeleniumWebDriver:
                 options.add_extension(os.path.join(self._parent._cacheExtensionDir, e.data_filename))
 
             # select chromium capabilities
-            # FIXME
-            if False:
-                options.set_capability("pageLoadStrategy", "none")      # do not wait in selenium, so that we can inspect all delays because they are all in the code of ourself
+            if True:
+                options.enable_bidi = True
+                # options.set_capability("pageLoadStrategy", "none")      # do not wait in selenium, so that we can inspect all delays because they are all in the code of ourself
 
             # select chromium preferences
             if True:
