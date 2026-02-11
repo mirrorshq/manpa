@@ -282,12 +282,30 @@ class ManpChromiumSeleniumWebDriver:
             return ret[1]
 
     def close_current_tab(self):
-        assert len(self.__getWindowHandles()) > 2
-        assert self._curTabIndex == len(self.__getWindowHandles()) - 1        # we must be viewing the last tab
+        wndList = self.__getWindowHandles()
+        assert len(wndList) > 2
+        assert self._curTabIndex == len(wndList) - 1        # we must be viewing the last tab
 
         self._driver.close()
-        self._driver.switch_to.window(self.__getWindowHandles()[-1])
-        self._curTabIndex = len(self.__getWindowHandles()) - 1
+        self._driver.switch_to.window(wndList[-1])
+        self._curTabIndex = len(wndList) - 1
+
+    def check_and_accept_auto_opened_tabs(self):
+        if self._curTabIndex == len(self.__getWindowHandles()) - 1:
+            return False
+
+
+    def check_and_reject_auto_opened_tabs(self):
+        wndList = self.__getWindowHandles()
+
+        if self._curTabIndex < wndList - 1:
+            for i in range(len(wndList) - 1, self._curTabIndex, -1):
+                self._driver.switch_to.window(wndList[i])
+                self._driver.close()
+            self._driver.switch_to.window(wndList[self._curTabIndex])
+
+    def update_tab_status(self):
+        return self._curTabIndex != len(self.__getWindowHandles()) - 2
 
     @property
     def current_tab_index(self):
