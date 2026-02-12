@@ -315,6 +315,17 @@ class ManpChromiumSeleniumWebDriver:
         self._driver.switch_to.window(wndList[self._curTabIndex])
         return True
 
+    def try_accept_auto_closed_tabs(self):
+        wndList = self.__getWindowHandles()
+        if self._curTabIndex <= len(wndList) - 1:
+            assert self._curTabIndex == len(wndList) - 1
+            return False
+        assert self._curTabIndex == len(wndList)
+
+        self._driver.switch_to.window(wndList[-1])
+        self._curTabIndex = len(wndList) - 1
+        return True
+
     def update_tab_status(self):
         return self._curTabIndex != len(self.__getWindowHandles()) - 2
 
