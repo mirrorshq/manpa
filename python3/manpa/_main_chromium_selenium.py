@@ -290,21 +290,21 @@ class ManpChromiumSeleniumWebDriver:
         self._driver.switch_to.window(wndList[-1])
         self._curTabIndex = len(wndList) - 1
 
-    def try_accept_auto_opened_tabs(self, tab_count):
+    def try_accept_auto_opened_tabs(self, auto_opened_tab_count):
         wndList = self.__getWindowHandles()
-        if self._curTabIndex + tab_count < len(wndList) - 1:
+        if self._curTabIndex + auto_opened_tab_count > len(wndList) - 1:
             return False
-        assert self._curTabIndex + tab_count == len(wndList) - 1
+        assert self._curTabIndex + auto_opened_tab_count == len(wndList) - 1
 
         self._driver.switch_to.window(wndList[-1])
         self._curTabIndex = len(wndList) - 1
         return True
 
-    def try_reject_auto_opened_tabs(self, tab_count):
+    def try_reject_auto_opened_tabs(self, auto_opened_tab_count):
         wndList = self.__getWindowHandles()
-        if self._curTabIndex + tab_count < wndList - 1:
+        if self._curTabIndex + auto_opened_tab_count > wndList - 1:
             return False
-        assert self._curTabIndex + tab_count == len(wndList) - 1
+        assert self._curTabIndex + auto_opened_tab_count == len(wndList) - 1
 
         i = len(wndList) - 1
         while i > self._curTabIndex:
