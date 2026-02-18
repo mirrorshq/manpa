@@ -407,7 +407,7 @@ class ManpChromiumSeleniumWebDriver:
                 raise InterceptionDetectedException()
         else:
             # should be used only when the element is hidden (e.g. an not-triggered context menu)
-            self._driver.execute_script("arguments[0].click();" % (elem))
+            self._driver.execute_script("arguments[0].click();", elem)
 
     # FIXME: perhaps it is not needed anymore since pageLoadStrategy=none
     def __get(self, url):
