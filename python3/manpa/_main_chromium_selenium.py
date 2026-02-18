@@ -133,7 +133,7 @@ class ManpChromiumSeleniumWebDriver:
                         extensionsManagerElement = self.__extensionsManagerGetRootElement()
                         if extensionsManagerElement is not None:
                             elem = self.__extensionsManagerExtensionDetailGetAllowUserScriptsElement(extensionsManagerElement)
-                            self._click(elem)
+                            self._click(elem, False)
                             break
                         if i >= 1:
                             self._parent._warnCallback("Extension detail tab has been loading for %d seconds." % (i))
@@ -216,8 +216,8 @@ class ManpChromiumSeleniumWebDriver:
             except InternalWebDriverRecoverableError as e:
                 self._parent._warnCallback("Refresh failed %d time(s) for reason %s." % (i, str(e)))
 
-    def click_for_page(self, elem):
-        self._click(elem)
+    def click_for_page(self, elem, programatically=False):
+        self._click(elem, programatically)
 
         # post process, reload if neccessary
         for i in ManpaUtil.sleepyZeroToMax(1, "middle"):
@@ -229,11 +229,11 @@ class ManpChromiumSeleniumWebDriver:
             except InternalWebDriverRecoverableError as e:
                 self._parent._warnCallback("Load URL \"%s\" by clicking failed %d time(s) for reason %s." % (self._driver.current_url, i, str(e)))
 
-    def click_for_page_in_new_tab(self, elem):
+    def click_for_page_in_new_tab(self, elem, programatically=False):
         assert self._curTabIndex == len(self.__getWindowHandles()) - 1        # we must be viewing the last tab
 
         # for this link, after click browser will: 1. auto open a new tab; 2. switch to it; 3. load the new page
-        self._click(elem)
+        self._click(elem, programatically)
 
         # after click, it may need some time for the new tab to be opened (for example the <a> tag is backed by javascript)
         for i in ManpaUtil.sleepyZeroToMax(0, "1"):
@@ -256,17 +256,17 @@ class ManpChromiumSeleniumWebDriver:
             except InternalWebDriverRecoverableError as e:
                 self._parent._warnCallback("Load URL \"%s\" in tab %d by clicking failed %d time(s) for reason %s." % (self._driver.current_url, self._curTabIndex, i, str(e)))
 
-    def click_for_download_information_or_downloaded_file(self, elem):
+    def click_for_download_information_or_downloaded_file(self, elem, programatically=False):
         self.__assertCheckBeforeDownload()
 
-        self._click(elem)
+        self._click(elem, programatically)
 
         return self.__waitForDownloadUrlOrFile(bAcceptUrl=True)
 
-    def click_for_downloaded_file(self, elem):
+    def click_for_downloaded_file(self, elem, programatically=False):
         self.__assertCheckBeforeDownload()
 
-        self._click(elem)
+        self._click(elem, programatically)
 
         # FIXME: chromium may keep downloading a file forever, at least on version 111.0.5563.110, so we can only rely on external downloader
         ret = self.__waitForDownloadUrlOrFile(bAcceptUrl=True)
@@ -395,15 +395,19 @@ class ManpChromiumSeleniumWebDriver:
         # FIXME
         return
 
-    def _click(self, elem):
-        try:
-            if not SeleniumUtil.isElementCompletelyInViewport(self._driver, elem):
-                SeleniumUtil.moveElementToCenterOfViewPort(self._driver, elem)
-                time.sleep(ManpaUtil.getRandomWaitTime("middle"))
-            elem.click()
-        except selenium.common.exceptions.ElementClickInterceptedException:
-            self._parent._intercepted = True
-            raise InterceptionDetectedException()
+    def _click(self, elem, bProgramatically):
+        if not bProgramatically:
+            try:
+                if not SeleniumUtil.isElementCompletelyInViewport(self._driver, elem):
+                    SeleniumUtil.moveElementToCenterOfViewPort(self._driver, elem)
+                    time.sleep(ManpaUtil.getRandomWaitTime("middle"))
+                elem.click()
+            except selenium.common.exceptions.ElementClickInterceptedException:
+                self._parent._intercepted = True
+                raise InterceptionDetectedException()
+        else:
+            # should be used only when the element is hidden (e.g. an not-triggered context menu)
+            self._driver.execute_script("arguments[0].click();" % (elem))
 
     # FIXME: perhaps it is not needed anymore since pageLoadStrategy=none
     def __get(self, url):
