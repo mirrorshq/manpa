@@ -300,6 +300,12 @@ class ManpChromiumSeleniumWebDriver:
         self._curTabIndex = len(wndList) - 1
         return True
 
+    def wait_and_accept_tabs_auto_opened(self, tab_count):
+        while True:
+            if self.try_accept_tabs_auto_opened(tab_count):
+                break
+            time.sleep(1)
+
     def try_reject_tabs_auto_opened(self, tab_count):
         wndList = self.__getWindowHandles()
         if self._curTabIndex + tab_count > wndList - 1:
@@ -315,6 +321,12 @@ class ManpChromiumSeleniumWebDriver:
         self._driver.switch_to.window(wndList[self._curTabIndex])
         return True
 
+    def wait_and_reject_tabs_auto_opened(self, tab_count):
+        while True:
+            if self.try_reject_tabs_auto_opened(tab_count):
+                break
+            time.sleep(1)
+
     def try_accept_current_tab_auto_closed(self):
         wndList = self.__getWindowHandles()
         if self._curTabIndex <= len(wndList) - 1:
@@ -326,8 +338,29 @@ class ManpChromiumSeleniumWebDriver:
         self._curTabIndex = len(wndList) - 1
         return True
 
-    def update_tab_status(self):
-        return self._curTabIndex != len(self.__getWindowHandles()) - 2
+    def wait_and_accept_current_tab_auto_closed(self):
+        while True:
+            if self.try_accept_current_tab_auto_closed():
+                break
+            time.sleep(1)
+
+    def try_get_element(self, selector):
+        # there's various errors when failure
+        try:
+            ret = EC.presence_of_element_located(selector)
+            if ret is not None:
+                return ret
+        except selenium.common.exceptions.NoSuchElementException:
+            pass
+        return None
+
+    def wait_and_get_element(self, selector):
+        # wait forever for the element
+        while True:
+            try:
+                return WebDriverWait(self._driver, 86400).until(EC.presence_of_element_located(selector))
+            except selenium.common.exceptions.TimeoutException:
+                continue
 
     @property
     def current_tab_index(self):
@@ -335,11 +368,16 @@ class ManpChromiumSeleniumWebDriver:
 
     # deprecated, use open_page() instead
     def get_and_wait(self, url):
-        self.open_page(url)
+        assert False
 
     # deprecated, use click_for_page() instead
     def click_and_wait(self, elem):
-        self.click_for_page(elem)
+        assert False
+
+    # deprecated
+    def update_tab_status(self):
+        assert False
+        # return self._curTabIndex != len(self.__getWindowHandles()) - 2
 
     def mark_identified_element(self, element, message=None):
         # FIXME
@@ -361,7 +399,7 @@ class ManpChromiumSeleniumWebDriver:
         try:
             if not SeleniumUtil.isElementCompletelyInViewport(self._driver, elem):
                 SeleniumUtil.moveElementToCenterOfViewPort(self._driver, elem)
-                ManpaUtil.waitRandomTime("middle")
+                time.sleep(ManpaUtil.getRandomWaitTime("middle"))
             elem.click()
         except selenium.common.exceptions.ElementClickInterceptedException:
             self._parent._intercepted = True
@@ -411,7 +449,7 @@ class ManpChromiumSeleniumWebDriver:
                 raise InternalWebDriverOtherError(tlist[0].text)
 
         # in fact you'll never be sure that the page is really loaded, so we do an extra wait
-        ManpaUtil.waitRandomTime("middle")
+        time.sleep(ManpaUtil.getRandomWaitTime("middle"))
 
     def __assertCheckBeforeDownload(self):
         assert len(os.listdir(self._parent._tmpDownloadDir)) == 0             # download directory should be empty
@@ -433,7 +471,7 @@ class ManpChromiumSeleniumWebDriver:
                 assert self._curTabIndex == len(self.__getWindowHandles()) - 2
                 self._driver.switch_to.window(self.__getWindowHandles()[-1])                  # browser's auto-switching-to-new-tab is not synced to selenium, so we need to switch manually
                 if self._driver.execute_script("return document.readyState") == "complete":   # FIXME: there's a little chance that the new tab is auto-closed before this line, what to do?
-                    ManpaUtil().waitRandomTime("1")
+                    time.sleep(ManpaUtil.getRandomWaitTime("1"))
                     if self._curTabIndex < len(self.__getWindowHandles()) - 1:
                         assert self._curTabIndex == len(self.__getWindowHandles()) - 2
                         assert self._driver.execute_script("return document.readyState") == "complete"
@@ -555,7 +593,7 @@ class ManpChromiumSeleniumWebDriver:
                 # don't know why this happens even after STFW, maybe it is a chromium bug at least on version 111.0.5563.110
                 if "disconnected: received Inspector.detached event" in e.msg:
                     self._parent._warnCallback("Inspector.detached event received when getting window handles.")
-                    ManpaUtil.waitRandomTime("1")
+                    time.sleep(ManpaUtil.getRandomWaitTime("1"))
                     continue
                 raise
 

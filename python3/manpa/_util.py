@@ -179,7 +179,7 @@ class ManpaUtil:
             yield i
             if i >= sys.maxsize:
                 raise ValueError("value too large")
-            ManpaUtil.waitRandomTime(waitType)
+            time.sleep(ManpaUtil.getRandomWaitTime(waitType))
             i += 1
 
     @staticmethod
@@ -206,15 +206,15 @@ class ManpaUtil:
         return fake_useragent.UserAgent(platforms='desktop').random
 
     @staticmethod
-    def waitRandomTime(waitType):
+    def getRandomWaitTime(waitType):
         if waitType == "1":
-            time.sleep(1)
+            return 1
         elif waitType == "short":
-            time.sleep(random.randrange(1, 5))
+            return random.randrange(1, 5)
         elif waitType == "middle":
-            time.sleep(random.randrange(5, 10))
+            return random.randrange(5, 10)
         elif waitType == "long":
-            time.sleep(random.randrange(10, 30))
+            return random.randrange(10, 30)
         else:
             assert False
 
