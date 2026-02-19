@@ -347,7 +347,7 @@ class ManpChromiumSeleniumWebDriver:
     def try_get_element(self, selector):
         # there's various errors when failure
         try:
-            ret = EC.presence_of_element_located(selector)
+            ret = EC.presence_of_element_located(selector)(self._driver)
             if ret is not None:
                 return ret
         except selenium.common.exceptions.NoSuchElementException:
