@@ -358,7 +358,7 @@ class ManpChromiumSeleniumWebDriver:
         # wait forever for the element
         while True:
             try:
-                return WebDriverWait(self._driver, 86400).until(EC.presence_of_element_located(selector))
+                return WebDriverWait(self._driver, ManpaUtil.getMaxWaitTime("forever")).until(EC.presence_of_element_located(selector))
             except selenium.common.exceptions.TimeoutException:
                 continue
 

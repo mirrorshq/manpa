@@ -219,6 +219,23 @@ class ManpaUtil:
             assert False
 
     @staticmethod
+    def getMaxWaitTime(waitType):
+        if waitType == "1":
+            return 1
+        elif waitType == "short":
+            return 5
+        elif waitType == "middle":
+            return 10
+        elif waitType == "long":
+            return 30
+        elif waitType == "forever":
+            # selenium sucks that it has no wait-forever option
+            # so we provide one day as the wait time, caller must also use a "while True"
+            return 60 * 60 * 24
+        else:
+            assert False
+
+    @staticmethod
     def createVideoRecordProcess(width, height, colordepth, displayNumber, outputFile):
         cmd = [
             "/usr/bin/ffmpeg",
