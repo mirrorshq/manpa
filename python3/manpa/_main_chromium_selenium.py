@@ -185,7 +185,7 @@ class ManpChromiumSeleniumWebDriver:
                 self.__pageLoadPostProcess()
                 break
             except InternalWebDriverRecoverableError as e:
-                self._parent._warnCallback("Load URL \"%s\" failed %d time(s) for reason %s." % (url, i, str(e)))
+                self._parent._warnCallback("Load URL \"%s\" failed %d time(s) for reason \"%s\"." % (url, i, str(e)))
 
     def open_page_in_new_tab(self, url):
         assert self._curTabIndex == len(self.__getWindowHandles()) - 1    # we must be viewing the last tab
@@ -205,7 +205,7 @@ class ManpChromiumSeleniumWebDriver:
                 self.__pageLoadPostProcess()
                 break
             except InternalWebDriverRecoverableError as e:
-                self._parent._warnCallback("Load URL \"%s\" in tab %d failed %d time(s) for reason %s." % (url, self._curTabIndex, i, str(e)))
+                self._parent._warnCallback("Load URL \"%s\" in tab %d failed %d time(s) for reason \"%s\"." % (url, self._curTabIndex, i, str(e)))
 
     def refresh_page(self):
         for i in ManpaUtil.sleepyZeroToMax(1, "middle"):
@@ -214,7 +214,7 @@ class ManpChromiumSeleniumWebDriver:
                 self.__pageLoadPostProcess()
                 break
             except InternalWebDriverRecoverableError as e:
-                self._parent._warnCallback("Refresh failed %d time(s) for reason %s." % (i, str(e)))
+                self._parent._warnCallback("Refresh failed %d time(s) for reason \"%s\"." % (i, str(e)))
 
     def click_for_page(self, elem, programatically=False):
         self._click(elem, programatically)
@@ -227,7 +227,7 @@ class ManpChromiumSeleniumWebDriver:
                 self.__pageLoadPostProcess()
                 break
             except InternalWebDriverRecoverableError as e:
-                self._parent._warnCallback("Load URL \"%s\" by clicking failed %d time(s) for reason %s." % (self._driver.current_url, i, str(e)))
+                self._parent._warnCallback("Load URL \"%s\" by clicking failed %d time(s) for reason \"%s\"." % (self._driver.current_url, i, str(e)))
 
     def click_for_page_in_new_tab(self, elem, programatically=False):
         assert self._curTabIndex == len(self.__getWindowHandles()) - 1        # we must be viewing the last tab
@@ -254,7 +254,7 @@ class ManpChromiumSeleniumWebDriver:
                 self.__pageLoadPostProcess()
                 break
             except InternalWebDriverRecoverableError as e:
-                self._parent._warnCallback("Load URL \"%s\" in tab %d by clicking failed %d time(s) for reason %s." % (self._driver.current_url, self._curTabIndex, i, str(e)))
+                self._parent._warnCallback("Load URL \"%s\" in tab %d by clicking failed %d time(s) for reason \"%s\"." % (self._driver.current_url, self._curTabIndex, i, str(e)))
 
     def click_for_download_information_or_downloaded_file(self, elem, programatically=False):
         self.__assertCheckBeforeDownload()
@@ -431,8 +431,8 @@ class ManpChromiumSeleniumWebDriver:
             s = self._driver.execute_script("return document.readyState")
             if s == "complete":
                 break
-            if i >= 3600 and i % 60 == 0:
-                self._parent._warnCallback("Document has not been ready (current readyState: %s) for URL \"%s\" for %d seconds." % (s, self._driver.current_url, i))
+            if i >= 3600:
+                raise InternalWebDriverRecoverableError("stucked at %s state for %d seconds" % (s, i))
 
         # process errors
         tlist = self._driver.find_elements(by=By.XPATH, value=".//div[@class='error-code']")
