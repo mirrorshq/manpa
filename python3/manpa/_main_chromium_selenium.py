@@ -433,7 +433,7 @@ class ManpChromiumSeleniumWebDriver:
             s = self._driver.execute_script("return document.readyState")
             if s == "complete":
                 break
-            if i >= 600:
+            if i >= 300:
                 raise InternalWebDriverRecoverableError("stucked at %s state for %d seconds" % (s, i))
             i += 1
 
