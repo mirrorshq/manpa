@@ -429,6 +429,7 @@ class ManpChromiumSeleniumWebDriver:
         # wait for that the page is really loaded
         i = 0
         while True:
+            time.sleep(1)
             s = self._driver.execute_script("return document.readyState")
             if s == "complete":
                 break
