@@ -427,12 +427,14 @@ class ManpChromiumSeleniumWebDriver:
 
     def __pageLoadPostProcess(self):
         # wait for that the page is really loaded
-        for i in ManpaUtil.sleepyZeroToMax(0, "1"):
+        i = 0
+        while True:
             s = self._driver.execute_script("return document.readyState")
             if s == "complete":
                 break
             if i >= 3600:
                 raise InternalWebDriverRecoverableError("stucked at %s state for %d seconds" % (s, i))
+            i += 1
 
         # process errors
         tlist = self._driver.find_elements(by=By.XPATH, value=".//div[@class='error-code']")
