@@ -1,41 +1,25 @@
 # manpa
 
-#### 介绍
+A Python library for slow web crawling with browser automation.
 
+## Description
 
-https://github.com/luanxiangming/spider
+manpa is a web crawling library that emphasizes careful, slow crawling to avoid detection. It supports both Selenium and Playwright for browser automation, with features like headless browsing, proxy rotation, and download management.
 
-https://stackoverflow.com/questions/54754945/how-to-install-extension-permanently-in-geckodriver/54807581#54807581
+## Installation
 
+```bash
+pip install manpa
+```
 
-chrome_options = Options()
-chrome_options.add_argument('--headless')
-chrome_options.add_argument('--no-sandbox')
-chrome_options.add_argument('--start-maximized')
-chrome_options.add_argument('--start-fullscreen')
-chrome_options.add_argument('--single-process')
-chrome_options.add_argument('--disable-dev-shm-usage')
-chrome_options.add_argument('--disk-cache-size-0')
+## Usage
 
-driver = webdriver.Chrome(
-    options=chrome_options, 
-    service=Service(ChromeDriverManager().install()),
-    seleniumwire_options={'request_storage_base_dir': '/tmp'}
-)
+```python
+from manpa import Manpa
 
+# Example usage
+```
 
-selenium.common.exceptions.WebDriverException: Message: disconnected: received Inspector.detached event
-when len(self._driver.window_handles)
+## License
 
-
-https://medium.com/@lopezm.didac/how-to-use-selenium-and-playwright-at-the-same-time-without-pain-07881aaab18d
-selenium launch, playwright connect
-
-https://github.com/browserbase/stagehand-python
-llama3.3:70b
-
-https://github.com/browser-use/browser-use-python
-agent = Agent.from_playwright_page(page, llm=your_llm)
-await agent.run("Extract all product titles on this page")
-
-use vllm (skyvern, but it can't cooperate with code)
+GPLv3 License
